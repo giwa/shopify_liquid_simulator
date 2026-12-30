@@ -157,7 +157,7 @@ module ShopifyLiquidSimulator
       def page_at(request, catalog)
         PAGES.each do |pattern, name|
           match = pattern.match(request.route) or next
-          page = send(name, request, catalog, *match.captures.map { |text| text && URI.decode_www_form_component(text) })
+          page = send(name, request, catalog, *match.captures.map { |text| text && URI.decode_www_form_component(text.gsub('+', '%2B')) })
           return page if page
         end
         @report.add('route', "#{request.verb} #{request.route}", request.path)

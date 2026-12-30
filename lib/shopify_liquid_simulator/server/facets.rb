@@ -72,8 +72,9 @@ module ShopifyLiquidSimulator
         end
       end
 
-      def matching(products, except: nil)
-        active = @tests.reject { |param, _| except && param.start_with?(except) }.values
+      def matching(products, except: nil, also: nil)
+        active = @tests.except(except).values
+        active << also if also
         products.select do |product|
           (@tags - product['tags'].map { |tag| @catalog.handleize(tag) }).empty? &&
             product.variants.any? { |variant| active.all? { |test| test.call(variant) } }
@@ -91,11 +92,9 @@ module ShopifyLiquidSimulator
 
       def list(label, param, labels, products, swatches = {})
         active = Array(@query[param])
-        others = matching(products, except: param)
         values = labels.map do |value, text|
-          only = test(param, [value])
           { 'param_name' => param, 'value' => value, 'label' => text, 'active' => active.include?(value),
-            'count' => others.count { |product| product.variants.any?(&only) }, 'url_to_add' => url(param => active | [value]),
+            'count' => matching(products, except: param, also: test(param, [value])).size, 'url_to_add' => url(param => active | [value]),
             'url_to_remove' => url(param => active - [value]), 'display' => nil, 'swatch' => @catalog.swatch(swatches[value]), 'image' => nil }
         end
         { 'label' => label, 'param_name' => param, 'operator' => 'OR', 'type' => 'list', 'values' => values,

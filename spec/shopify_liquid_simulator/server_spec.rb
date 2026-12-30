@@ -55,7 +55,7 @@ RSpec.describe ShopifyLiquidSimulator::Server::App do
 
     it 'renders a language under its own path, and falls back to the default texts' do
       body = get('/ja/products/sample-mug').body
-      expect(body).to include('<html lang="ja">', 'カートに入れる', 'href="/ja/cart"', 'Footer from the schema locale')
+      expect(body).to include('<html lang="ja">', 'カートに入れる', 'href="/ja/cart"', 'action="/ja/cart/add"', 'Footer from the schema locale')
       expect(get('/ja/cart').body).to include('Your cart is empty')
     end
   end
@@ -133,6 +133,16 @@ RSpec.describe ShopifyLiquidSimulator::Server::App do
       expect(request('POST', '/cart/add', { 'id' => red.to_s, 'return_to' => '//example.com' }).headers['Location']).to eq('/cart')
     end
 
+    it 'gives a line a new key when its properties change, and merges equal lines' do
+      add = ->(name) { json('POST', '/cart/add.js', { 'id' => red, 'properties' => { 'Name' => name } }) }
+      lines = ->(cart) { cart['items'].map { |item| [item['properties']['Name'], item['quantity']] } }
+      add.call('A')
+      expect(lines.call(json('POST', '/cart/change.js', { 'line' => 1, 'properties' => { 'Name' => 'B' } }))).to eq([['B', 1]])
+      add.call('A')
+      expect(lines.call(json('GET', '/cart.js'))).to eq([['A', 1], ['B', 1]])
+      expect(lines.call(json('POST', '/cart/change.js', { 'line' => 1, 'properties' => { 'Name' => 'B' } }))).to eq([['B', 2]])
+    end
+
     it 'belongs to a session' do
       request('POST', '/cart/add.js', { 'id' => red })
       cookies.clear
@@ -164,6 +174,12 @@ RSpec.describe ShopifyLiquidSimulator::Server::App do
       expect(titles.call('/collections/all?filter.v.price.gte=50')).to eq(['Sample Lamp', 'Sample Poster'])
       expect(titles.call('/collections/all?filter.v.option.size=S&filter.v.option.size=M')).to eq(['Sample Tee'])
       expect(titles.call('/collections/all/paper')).to eq(['Sample Notebook', 'Sample Poster'])
+      expect(titles.call('/collections/all/paper+nothing')).to eq([])
+      expect(titles.call('/collections/all/paper+new')).to eq(['Sample Poster'])
+    end
+
+    it 'counts a filter value only where one variant passes all filters' do
+      expect(get('/collections/all?filter.v.availability=1').body).to match(/data-param="filter.v.option.color">.*Red \(1\) Blue \(0\)/)
     end
 
     it 'suggests and recommends' do

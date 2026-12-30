@@ -35,7 +35,7 @@ module ShopifyLiquidSimulator
         product = variant.product
         raise Error.new(422, 'Cart Error', "The product '#{product.title}' is already sold out.") unless variant.available
 
-        key = "#{variant['id']}:#{Digest::MD5.hexdigest(JSON.generate(properties))}"
+        key = key_for(variant['id'], properties)
         line = @lines.find { |candidate| candidate['key'] == key }
         check_stock(variant, quantity)
         if line
@@ -55,8 +55,8 @@ module ShopifyLiquidSimulator
           raise Error.new(400, text, text, status: 'bad_request')
         end
 
-        line['properties'] = properties if properties
         set_quantity(catalog, line, quantity) if quantity
+        set_properties(line, properties) if properties
       end
 
       # updates is { variant id or key => quantity }, or the quantities in the order of the lines.
@@ -75,6 +75,19 @@ module ShopifyLiquidSimulator
       private
 
       def find(id) = @lines.find { |line| [line['key'], line['variant_id'].to_s].include?(id.to_s) }
+
+      def key_for(variant_id, properties) = "#{variant_id}:#{Digest::MD5.hexdigest(JSON.generate(properties))}"
+
+      # A line that now equals another one is merged into it.
+      def set_properties(line, properties)
+        key = key_for(line['variant_id'], properties)
+        twin = @lines.find { |other| other['key'] == key && !other.equal?(line) }
+        line.merge!('key' => key, 'properties' => properties)
+        return unless twin && @lines.include?(line)
+
+        line['quantity'] += twin['quantity']
+        @lines.delete_if { |other| other.equal?(twin) }
+      end
 
       def set_quantity(catalog, line, quantity)
         return @lines.delete(line) unless quantity.positive?

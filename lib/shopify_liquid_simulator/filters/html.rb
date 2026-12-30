@@ -40,9 +40,9 @@ module ShopifyLiquidSimulator
         current_tags.include?(tag) ? %(<span class="active">#{tag}</span>) : tag
       end
 
-      def customer_login_link(text) = HTML.link(text, 'href' => '/account/login', 'id' => 'customer_login_link')
-      def customer_logout_link(text) = HTML.link(text, 'href' => '/account/logout', 'id' => 'customer_logout_link')
-      def customer_register_link(text) = HTML.link(text, 'href' => '/account/register', 'id' => 'customer_register_link')
+      def customer_login_link(text) = HTML.link(text, 'href' => "#{@context.registers[:root]}/account/login", 'id' => 'customer_login_link')
+      def customer_logout_link(text) = HTML.link(text, 'href' => "#{@context.registers[:root]}/account/logout", 'id' => 'customer_logout_link')
+      def customer_register_link(text) = HTML.link(text, 'href' => "#{@context.registers[:root]}/account/register", 'id' => 'customer_register_link')
 
       def script_tag(url, options = {})
         "<script#{HTML.attributes({ 'src' => url, 'type' => 'text/javascript' }.merge(options.except('src')))}></script>"

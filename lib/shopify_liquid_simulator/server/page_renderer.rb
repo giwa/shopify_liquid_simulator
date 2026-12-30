@@ -328,7 +328,7 @@ module ShopifyLiquidSimulator
         end
         Liquid::Registers.new(
           page: self, unsupported: ->(kind, name) { catalog.report(kind, name) }, translations: @theme.translations(catalog.locale),
-          locale: catalog.locale, query: catalog.request.query, path: catalog.path, form: catalog.request.session.take_form,
+          locale: catalog.locale, query: catalog.request.query, path: catalog.path, root: catalog.request.root, form: catalog.request.session.take_form,
           cdn_host: catalog.request.host, asset_provider: ->(name) { asset(name) }, cached_partials: @theme, file_system: snippets
         )
       end

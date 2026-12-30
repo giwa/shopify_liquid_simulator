@@ -45,6 +45,7 @@ Pass what isn't a Liquid variable as registers: `template.render(assigns, regist
 | `:translations` | `t` and named date formats. The parsed content of a locale file |
 | `:locale` | The language code in a "Translation missing" message |
 | `:path`, `:query` | `paginate` and `form`. The path and the parameters of the current page |
+| `:root` | `form` and the customer link filters. The path of the page's language, such as `/ja` |
 | `:form` | `form`. The result of a submitted form, such as `{ 'form_type' => 'contact', 'posted_successfully?' => true }` |
 | `:unsupported` | A callable that receives `(kind, name)` when something is approximated or skipped, or a translation is missing |
 

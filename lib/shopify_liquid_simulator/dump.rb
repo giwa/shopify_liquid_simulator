@@ -18,7 +18,7 @@ module ShopifyLiquidSimulator
     IMAGE = 'url altText width height'
 
     SHOP = <<~GRAPHQL
-      query { shop { name description contactEmail currencyCode billingAddress { country countryCodeV2 } currencyFormats { moneyFormat moneyWithCurrencyFormat }
+      query { shop { name description contactEmail currencyCode primaryDomain { host } billingAddress { country countryCodeV2 } currencyFormats { moneyFormat moneyWithCurrencyFormat }
         shopPolicies { type title body } } shopLocales { locale name primary published } }
     GRAPHQL
 
@@ -102,6 +102,7 @@ module ShopifyLiquidSimulator
       @handles = handles(lists)
 
       FileUtils.mkdir_p(@out)
+      @domain = shop.dig('shop', 'primaryDomain', 'host')
       write('shop', shop(shop['shop']))
       write('localization', localization(shop))
       write('products', products(lists))
@@ -288,7 +289,7 @@ module ShopifyLiquidSimulator
     def links(items)
       items.to_a.map do |item|
         uri = URI(item['url'].to_s)
-        own = uri.host.nil? || uri.host == @store
+        own = [nil, @store, @domain].include?(uri.host)
         { 'title' => item['title'], 'url' => if own
                                                [uri.path.empty? ? '/' : uri.path, uri.query].compact.join('?')
                                              else

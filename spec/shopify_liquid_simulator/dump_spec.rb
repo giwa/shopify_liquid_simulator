@@ -49,6 +49,7 @@ RSpec.describe ShopifyLiquidSimulator::Dump do
                                                'blog' => { 'id' => 'gid://shopify/Blog/4' }, 'image' => nil }) }],
       ['menus(', {}, { 'menus' => list({ 'handle' => 'main-menu', 'title' => 'Main', 'items' => [
                                          { 'title' => 'Hats', 'url' => 'https://example.myshopify.com/collections/winter', 'items' => [] },
+                                         { 'title' => 'Hat', 'url' => 'https://hats.example.com/products/hat', 'items' => [] },
                                          { 'title' => 'Elsewhere', 'url' => 'https://example.org/x', 'items' => nil }
                                        ] }) }],
       ['files(', {}, { 'files' => list({ 'id' => 'gid://shopify/MediaImage/8', 'image' => image('banner.jpg') }) }],
@@ -57,6 +58,7 @@ RSpec.describe ShopifyLiquidSimulator::Dump do
        { 'metaobjects' => list({ 'id' => 'gid://shopify/Metaobject/7', 'type' => 'author', 'handle' => 'ed',
                                  'fields' => [{ 'key' => 'photo', 'type' => 'file_reference', 'jsonValue' => 'gid://shopify/MediaImage/8' }] }) }],
       ['query { shop {', {}, { 'shop' => { 'name' => 'Hat Shop', 'description' => nil, 'contactEmail' => 'shop@example.com', 'currencyCode' => 'JPY',
+                                           'primaryDomain' => { 'host' => 'hats.example.com' },
                                            'billingAddress' => { 'country' => 'Japan', 'countryCodeV2' => 'JP' },
                                            'currencyFormats' => { 'moneyFormat' => '¥{{amount_no_decimals}}',
                                                                   'moneyWithCurrencyFormat' => '¥{{amount_no_decimals}} JPY' },
@@ -87,7 +89,7 @@ RSpec.describe ShopifyLiquidSimulator::Dump do
     expect(hat['variants'].first).to include('id' => 11, 'price' => 1999, 'weight' => 250, 'inventory_policy' => 'deny', 'image' => 'files/hat red.jpg')
     expect(cap['variants'].first['price']).to eq(120_000)
     expect(saved('collections').first['products']).to eq(['cap'])
-    expect(saved('menus').first['links'].map { |link| link['url'] }).to eq(['/collections/winter', 'https://example.org/x'])
+    expect(saved('menus').first['links'].map { |link| link['url'] }).to eq(['/collections/winter', '/products/hat', 'https://example.org/x'])
     expect(saved('localization')['available_countries']).to eq([{ 'iso_code' => 'JP', 'name' => 'Japan', 'currency' => 'JPY' }])
     expect(saved('metaobjects').dig('author', 'ed', 'photo', 'value', 'src')).to eq('files/banner.jpg')
 
