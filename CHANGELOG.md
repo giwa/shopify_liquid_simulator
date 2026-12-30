@@ -1,0 +1,20 @@
+# Changelog
+
+## 0.1.3 (unreleased)
+
+### Changed
+
+- Requires Ruby 3.1 and liquid 5.14. ActiveSupport is no longer a dependency.
+- `render` is now the liquid gem's own tag, reading snippets from `Render.snippet_provider` as before. Three things differ:
+  - A parameter that is `false` or `nil` stays so. It used to become the text of the expression.
+  - Without `as`, the object given by `with` or `for` is named after the snippet, as on Shopify. It used to be `object` or `item`.
+  - A missing snippet renders "Could not find asset snippets/<name>.liquid".
+- `url_escape` leaves `/`, `&` and other characters that are valid in a URL alone, and `url_param_escape` escapes the same characters plus `&`, as Shopify documents.
+- `json` escapes `/`, `&`, `<` and `>`, as Shopify does.
+- `camelize` treats every character that isn't a letter or digit as a word break.
+- `handleize` keeps letters of every script.
+
+### Added
+
+- Tags: `form`, `paginate`, `style`, `layout`, `partial`, `schema`, `javascript`, `stylesheet`, and `include` with the snippet provider.
+- Filters: `handle`, money, color, URL, image and media, font, HTML, translation, metafield, cart and tag filters. See the table in the README.

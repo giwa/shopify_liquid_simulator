@@ -1,8 +1,8 @@
+# frozen_string_literal: true
+
 source 'https://rubygems.org'
 
 gemspec
 
-gem 'activesupport'
-gem 'liquid', '~> 5.8.0'
-gem 'rspec'
-gem 'rubocop'
+gem 'rspec', '~> 3.13'
+gem 'rubocop', '~> 1.93', require: false

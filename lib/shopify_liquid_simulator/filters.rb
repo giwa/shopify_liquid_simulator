@@ -1,63 +1,34 @@
-require 'json'
-require 'digest'
-require 'cgi'
-require 'erb'
-require 'openssl'
-require 'active_support/core_ext/string/inflections'
+# frozen_string_literal: true
+
+require 'shopify_liquid_simulator/html'
+%w[string color money localization url media font html resource metafield].each do |name|
+  require "shopify_liquid_simulator/filters/#{name}"
+end
 
 module ShopifyLiquidSimulator
+  # Shopify's filters on top of the ones the liquid gem ships.
+  # Reference: https://shopify.dev/docs/api/liquid/filters
   module Filters
-    # ref: https://github.com/Shopify/liquid/blob/main/performance/shopify/json_filter.rb
-    def json(input)
-      JSON.dump(input)
+    include StringFilters
+    include ColorFilters
+    include MoneyFilters
+    include LocalizationFilters
+    include UrlFilters
+    include MediaFilters
+    include FontFilters
+    include HtmlFilters
+    include ResourceFilters
+    include MetafieldFilters
+
+    private
+
+    # Reads a property from a Hash or a Drop, and nil from anything else.
+    def property(object, name)
+      object[name] if object.is_a?(Hash) || object.is_a?(Liquid::Drop)
     end
 
-    def md5(input)
-      Digest::MD5.hexdigest(input.to_s)
-    end
-
-    # TODO: support Multilingual
-    def camelize(input)
-      return '' if input.nil?
-
-      result = input.camelize
-      result.gsub(%r{[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>?/~`]}, '')
-    end
-
-    # ref https://shopify.dev/docs/api/liquid/basics#modifying-handles
-    def handleize(input)
-      result = input.to_s.downcase
-      result = result.gsub(/[^a-z0-9-]/, '-')
-      result = result.gsub(/-+/, '-')
-      result.gsub(/^-|-$/, '')
-    end
-
-    def hmac_sha1(input, secret)
-      # TODO: check to_s is necessary or not
-      OpenSSL::HMAC.hexdigest(OpenSSL::Digest.new('sha1'), secret.to_s, input.to_s)
-    end
-
-    def hmac_sha256(input, secret)
-      # TODO: check to_s is necessary or not
-      OpenSSL::HMAC.hexdigest(OpenSSL::Digest.new('sha256'), secret.to_s, input.to_s)
-    end
-
-    def sha1(input)
-      # TODO: check to_s is necessary or not
-      Digest::SHA1.hexdigest(input.to_s)
-    end
-
-    def sha256(input)
-      # TODO: check to_s is necessary or not
-      Digest::SHA256.hexdigest(input.to_s)
-    end
-
-    def url_escape(input)
-      ERB::Util.url_encode(input.to_s)
-    end
-
-    def url_param_escape(input)
-      CGI.escape(input.to_s)
+    def note_unsupported(name)
+      ShopifyLiquidSimulator.unsupported(@context, 'filter', name)
     end
   end
 end

@@ -1,0 +1,157 @@
+# frozen_string_literal: true
+
+require 'spec_helper'
+
+# Behavior the reference describes in prose, or shows without an output.
+RSpec.describe ShopifyLiquidSimulator do
+  before { described_class.register_tags }
+
+  def render(template, assigns = {}, registers = {})
+    Liquid::Template.parse(template).render(assigns, registers: registers)
+  end
+
+  def with_snippets(snippets)
+    provider = ShopifyLiquidSimulator::Render.snippet_provider
+    ShopifyLiquidSimulator::Render.snippet_provider = snippets.method(:[])
+    yield
+  ensure
+    ShopifyLiquidSimulator::Render.snippet_provider = provider
+  end
+
+  # https://shopify.dev/docs/storefronts/themes/architecture/locales/storefront-locale-files
+  describe 'translate' do
+    translations = {
+      'blog' => { 'comment' => { 'email' => 'Your email' } },
+      'layout' => { 'header' => {
+        'hello_user' => 'Hello {{ first_name }} {{ last_name }}!',
+        'announcement_bar_text' => 'Spend $50 and get <strong>FREE</strong> shipping',
+        'announcement_bar_text_html' => 'Spend $50 and get <strong>FREE</strong> shipping'
+      } },
+      'customers' => { 'orders' => { 'order_count' => { 'one' => "You've made {{ count }} order with us",
+                                                        'other' => "You've made {{ count }} orders with us" } } },
+      'date_formats' => { 'month_and_year' => '%B %Y' }
+    }
+
+    {
+      "{{ 'blog.comment.email' | t }}" => 'Your email',
+      "{{ 'layout.header.hello_user' | translate: first_name: 'Jane', last_name: 'Doe' }}" => 'Hello Jane Doe!',
+      "{{ 'layout.header.announcement_bar_text' | t }}" => 'Spend $50 and get &lt;strong&gt;FREE&lt;/strong&gt; shipping',
+      "{{ 'layout.header.announcement_bar_text_html' | t }}" => 'Spend $50 and get <strong>FREE</strong> shipping',
+      "{{ 'customers.orders.order_count' | t: count: 1 }}" => "You've made 1 order with us",
+      "{{ 'customers.orders.order_count' | t: count: 12 }}" => "You've made 12 orders with us",
+      "{{ '2026-12-10' | date: format: 'month_and_year' }}" => 'December 2026',
+      "{{ '2026-12-10' | date: format: 'abbreviated_date' }}" => 'Dec 10, 2026'
+    }.each do |template, expected|
+      it("renders #{template}") { expect(render(template, {}, translations: translations)).to eq(expected) }
+    end
+
+    it 'shows and reports a missing key' do
+      missing = []
+      output = render("{{ 'blog.comment.email.x' | t }}", {}, translations: translations, unsupported: ->(*args) { missing << args })
+      expect(output).to eq('Translation missing: en.blog.comment.email.x')
+      expect(missing).to eq([['translation', 'blog.comment.email.x']])
+    end
+  end
+
+  # https://help.shopify.com/manual/international/pricing/currency-formatting
+  describe 'money formats' do
+    {
+      '{{amount}}' => '1,134.65', '{{amount_no_decimals}}' => '1,135', '{{amount_with_comma_separator}}' => '1.134,65',
+      '{{amount_no_decimals_with_comma_separator}}' => '1.135', '{{amount_with_apostrophe_separator}}' => "1'134.65",
+      '{{amount_no_decimals_with_space_separator}}' => '1 135', '{{amount_with_space_separator}}' => '1 134,65',
+      '{{amount_with_period_and_space_separator}}' => '1 134.65'
+    }.each do |format, expected|
+      it("formats #{format}") { expect(render('{{ 113465 | money }}', 'shop' => { 'money_format' => format })).to eq(expected) }
+    end
+
+    it 'keeps decimals that are not zero' do
+      expect(render('{{ 1050 | money_without_trailing_zeros }} {{ 100000 | money_without_trailing_zeros }}')).to eq('$10.50 $1,000')
+    end
+  end
+
+  describe 'render' do
+    it 'passes false and nil parameters as they are' do
+      with_snippets('flag' => '{% if show %}shown{% else %}hidden{% endif %}{{ missing }}') do
+        expect(render("{% render 'flag', show: false, missing: nothing %}")).to eq('hidden')
+      end
+    end
+
+    it 'names the snippet file it cannot find' do
+      with_snippets({}) { expect(render("{% render 'nope' %}")).to eq('Liquid error: Could not find asset snippets/nope.liquid') }
+    end
+
+    it 'does not allow include inside a rendered snippet' do
+      with_snippets('outer' => "{% include 'inner' %}", 'inner' => 'x') do
+        expect(render("{% render 'outer' %}")).to include('include usage is not allowed')
+      end
+    end
+  end
+
+  it 'lets an included snippet read and change outer variables' do
+    with_snippets('counter' => '{% assign count = count | plus: 1 %}') do
+      expect(render("{% assign count = 1 %}{% include 'counter' %}{{ count }}")).to eq('2')
+    end
+  end
+
+  it 'prints nothing for schema, javascript and stylesheet, and leaves Liquid in them alone' do
+    template = 'a{% schema %}{"name": "{{ x }}"}{% endschema %}' \
+               '{% javascript %}{% nope %}{% endjavascript %}{% stylesheet %}.a {}{% endstylesheet %}b'
+    expect(render(template)).to eq('ab')
+  end
+
+  it 'hands the layout choice to the host' do
+    layouts = ["{% layout 'full-width' %}", '{% layout none %}'].map do |source|
+      template = Liquid::Template.parse(source)
+      template.render
+      template.registers[:layout]
+    end
+    expect(layouts).to eq(['full-width', false])
+  end
+
+  describe 'form' do
+    it 'exposes the result of a submitted form of the same type only' do
+      result = { 'form_type' => 'contact', 'posted_successfully?' => true }
+      template = %w[contact customer].map { |type| "{% form '#{type}' %}{{ form.posted_successfully? }}{% endform %}" }.join
+      expect(render(template, {}, form: result).scan(/true(?=<)|false(?=<)/)).to eq(%w[true false])
+    end
+
+    it 'escapes attribute values' do
+      expect(render("{% form 'contact', class: value %}{% endform %}",
+                    'value' => '"><script>')).to include('class="&quot;&gt;&lt;script&gt;"')
+    end
+  end
+
+  describe 'paginate' do
+    products = (1..5).map { |n| { 'title' => "P#{n}" } }
+    template = "{% paginate collection.products by 2 %}{% render 'list' %}{{ paginate.current_offset }}/{{ paginate.items }}" \
+               '{{ paginate.next.url }}{% endpaginate %}{{ collection.products.size }}'
+
+    it 'narrows the array for snippets too, keeps other parameters in links, and restores the array' do
+      with_snippets('list' => '{% for p in collection.products %}{{ p.title }}{% endfor %}{{ collection.title }}') do
+        context = Liquid::Context.build(
+          static_environments: { 'collection' => { 'title' => 'All', 'products' => products } },
+          registers: { query: { 'page' => '2', 'sort_by' => 'manual' }, path: '/collections/all' }
+        )
+        output = Liquid::Template.parse(template).render(context)
+        expect(output).to eq('P3P4All2/5/collections/all?page=3&sort_by=manual5')
+      end
+    end
+  end
+
+  it 'makes json safe inside a script element' do
+    expect(render('{{ x | json }}', 'x' => '</script>&')).to eq('"\u003c\/script\u003e\u0026"')
+  end
+
+  it 'reports what it only stands in for' do
+    seen = []
+    output = render('{{ form | payment_button }}{{ form | payment_terms }}', {}, unsupported: ->(*args) { seen << args })
+    expect(output).to include('Buy it now', '<!-- payment_terms is not simulated -->')
+    expect(seen.map(&:last)).to eq(['payment_button (accelerated checkout)', 'payment_terms'])
+  end
+
+  # https://shopify.dev/docs/api/liquid/filters/image_url
+  it 'requires a size for image_url and limits it' do
+    expect(render("{{ 'files/a.jpg' | image_url }}")).to include('requires width or height')
+    expect(render("{{ 'files/a.jpg' | image_url: width: 5761 }}")).to include('at most 5760')
+  end
+end

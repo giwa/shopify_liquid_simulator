@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 require 'spec_helper'
 
 RSpec.describe ShopifyLiquidSimulator::Render do
@@ -10,7 +12,8 @@ RSpec.describe ShopifyLiquidSimulator::Render do
         'for_loop' => 'Item: {{ item }}',
         'with_object' => 'Name: {{ object.name }}',
         'isolated' => '{{ outside_var }}',
-        'forloop_vars' => '{{ forloop.index }},{{ forloop.index0 }},{{ forloop.first }},{{ forloop.last }},{{ forloop.length }},{{ forloop.rindex }},{{ forloop.rindex0 }}|'
+        'forloop_vars' => '{{ forloop.index }},{{ forloop.index0 }},{{ forloop.first }},{{ forloop.last }},' \
+                          '{{ forloop.length }},{{ forloop.rindex }},{{ forloop.rindex0 }}|'
       }[name]
     }
   end

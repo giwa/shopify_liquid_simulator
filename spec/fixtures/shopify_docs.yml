@@ -1,0 +1,1249 @@
+# Copied from https://shopify.dev/docs/api/liquid/<page>.md on 2026-12-30.
+---
+- name: article_img_url
+  page: filters/article_img_url
+  liquid: "{{ article.image | article_img_url }}"
+  output: "//polinas-potent-potions.myshopify.com/cdn/shop/articles/beakers-for-science-with-water_small.jpg?v=1654385193"
+- name: article_img_url
+  page: filters/article_img_url
+  liquid: "{{ article.image | article_img_url: 'large' }}"
+  output: "//polinas-potent-potions.myshopify.com/cdn/shop/articles/beakers-for-science-with-water_large.jpg?v=1654385193"
+- name: asset_img_url
+  page: filters/asset_img_url
+  liquid: "{{ 'red-and-black-bramble-berries.jpg' | asset_img_url }}"
+  output: "//polinas-potent-potions.myshopify.com/cdn/shop/t/4/assets/red-and-black-bramble-berries_small.jpg?v=339"
+- name: asset_img_url
+  page: filters/asset_img_url
+  liquid: "{{ 'red-and-black-bramble-berries.jpg' | asset_img_url: 'large' }}"
+  output: "//polinas-potent-potions.myshopify.com/cdn/shop/t/4/assets/red-and-black-bramble-berries_large.jpg?v=339"
+- name: asset_url
+  page: filters/asset_url
+  liquid: "{{ 'cart.js' | asset_url }}"
+  output: "//polinas-potent-potions.myshopify.com/cdn/shop/t/4/assets/cart.js?v=83971781268232213281663872410"
+- name: brightness_difference
+  page: filters/brightness_difference
+  liquid: "{{ '#E800B0' | brightness_difference: '#FECEE9' }}"
+  output: '134'
+- name: camelize
+  page: filters/camelize
+  liquid: "{{ 'variable-name' | camelize }}"
+  output: VariableName
+- name: collection_img_url
+  page: filters/collection_img_url
+  liquid: "{{ collection.image | collection_img_url }}"
+  output: "//polinas-potent-potions.myshopify.com/cdn/shop/collections/sale-written-in-lights.jpg?v=1657654130"
+- name: collection_img_url
+  page: filters/collection_img_url
+  liquid: "{{ collection.image | collection_img_url: 'large' }}"
+  output: "//polinas-potent-potions.myshopify.com/cdn/shop/collections/sale-written-in-lights_large.jpg?v=1657654130"
+- name: color_brightness
+  page: filters/color_brightness
+  liquid: "{{ '#EA5AB9' | color_brightness }}"
+  output: '143.89'
+- name: color_contrast
+  page: filters/color_contrast
+  liquid: "{{ '#E800B0' | color_contrast: '#D9D8FF' }}"
+  output: '3.0'
+- name: color_darken
+  page: filters/color_darken
+  liquid: "{{ '#EA5AB9' | color_darken: 30 }}"
+  output: "#98136b"
+- name: color_desaturate
+  page: filters/color_desaturate
+  liquid: "{{ '#EA5AB9' | color_desaturate: 30 }}"
+  output: "#ce76b0"
+- name: color_difference
+  page: filters/color_difference
+  liquid: "{{ '#720955' | color_difference: '#FFF3F9' }}"
+  output: '539'
+- name: color_extract
+  page: filters/color_extract
+  liquid: "{{ '#EA5AB9' | color_extract: 'red' }}"
+  output: '234'
+- name: color_lighten
+  page: filters/color_lighten
+  liquid: "{{ '#EA5AB9' | color_lighten: 30 }}"
+  output: "#fbe2f3"
+- name: color_mix
+  page: filters/color_mix
+  liquid: "{{ '#E800B0' | color_mix: '#00936F', 50 }}"
+  output: "#744a90"
+- name: color_mix
+  page: filters/color_mix
+  liquid: "{{ 'rgba(232, 0, 176, 0.75)' | color_mix: '#00936F', 50 }}"
+  output: rgba(116, 74, 144, 0.88)
+- name: color_modify
+  page: filters/color_modify
+  liquid: "{{ '#EA5AB9' | color_modify: 'red', 255 }}"
+  output: "#ff5ab9"
+- name: color_modify
+  page: filters/color_modify
+  liquid: "{{ '#EA5AB9' | color_modify: 'alpha', 0.85 }}"
+  output: rgba(234, 90, 185, 0.85)
+- name: color_saturate
+  page: filters/color_saturate
+  liquid: "{{ '#EA5AB9' | color_saturate: 30 }}"
+  output: "#ff45c0"
+- name: color_to_hex
+  page: filters/color_to_hex
+  liquid: "{{ 'rgb(234, 90, 185)' | color_to_hex }}"
+  output: "#ea5ab9"
+- name: color_to_hsl
+  page: filters/color_to_hsl
+  liquid: "{{ '#EA5AB9' | color_to_hsl }}"
+  output: hsl(320, 77%, 64%)
+- name: color_to_oklch
+  page: filters/color_to_oklch
+  liquid: "{{ '#EA5AB9' | color_to_oklch }}"
+  output: oklch(68% 0.2 343 / 1.0)
+- name: color_to_rgb
+  page: filters/color_to_rgb
+  liquid: "{{ '#EA5AB9' | color_to_rgb }}"
+  output: rgb(234, 90, 185)
+- name: customer_login_link
+  page: filters/customer_login_link
+  liquid: "{{ 'Log in' | customer_login_link }}"
+  output: <a href="/account/login" id="customer_login_link">Log in</a>
+- name: customer_logout_link
+  page: filters/customer_logout_link
+  liquid: "{{ 'Log out' | customer_logout_link }}"
+  output: <a href="/account/logout" id="customer_logout_link">Log out</a>
+- name: customer_register_link
+  page: filters/customer_register_link
+  liquid: "{{ 'Create an account' | customer_register_link }}"
+  output: <a href="/account/register" id="customer_register_link">Create an account</a>
+- name: date
+  page: filters/date
+  liquid: "{{ article.created_at | date: format: 'abbreviated_date' }}"
+  output: Apr 14, 2022
+- name: date
+  page: filters/date
+  liquid: "{{ article.created_at | date: '%B %d, %Y' }}"
+  output: April 14, 2022
+- name: date
+  page: filters/date
+  liquid: "{{ article.created_at | date: format: 'month_day_year' }}"
+  output: April 14, 2022
+- name: default_pagination
+  page: filters/default_pagination
+  liquid: |-
+    {% paginate collection.products by 2 %}
+      {% for product in collection.products %}
+        {{- product.title }}
+      {% endfor %}
+
+      {{- paginate | default_pagination -}}
+    {% endpaginate %}
+  output: "Draught of Immortality\n  \nGlacier ice\n  \n<span class=\"page current\">1</span> <span class=\"page\"><a href=\"/services/liquid_rendering/resource?page=2\" title=\"\">2</a></span> <span class=\"next\"><a href=\"/services/liquid_rendering/resource?page=2\" title=\"\">Next &raquo;</a></span>"
+- name: default_pagination
+  page: filters/default_pagination
+  liquid: |-
+    {% paginate collection.products by 2 %}
+      {% for product in collection.products %}
+        {{- product.title }}
+      {% endfor %}
+
+      {{- paginate | default_pagination: previous: 'Previous' -}}
+    {% endpaginate %}
+  output: "Draught of Immortality\n  \nGlacier ice\n  \n<span class=\"page current\">1</span> <span class=\"page\"><a href=\"/services/liquid_rendering/resource?page=2\" title=\"\">2</a></span> <span class=\"next\"><a href=\"/services/liquid_rendering/resource?page=2\" title=\"\">Next &raquo;</a></span>"
+- name: default_pagination
+  page: filters/default_pagination
+  liquid: |-
+    {% paginate collection.products by 2 %}
+      {% for product in collection.products %}
+        {{- product.title }}
+      {% endfor %}
+
+      {{- paginate | default_pagination: next: 'Next' -}}
+    {% endpaginate %}
+  output: "Draught of Immortality\n  \nGlacier ice\n  \n<span class=\"page current\">1</span> <span class=\"page\"><a href=\"/services/liquid_rendering/resource?page=2\" title=\"\">2</a></span> <span class=\"next\"><a href=\"/services/liquid_rendering/resource?page=2\" title=\"\">Next</a></span>"
+- name: default_pagination
+  page: filters/default_pagination
+  liquid: |-
+    {% paginate collection.products by 2 %}
+      {% for product in collection.products %}
+        {{- product.title }}
+      {% endfor %}
+
+      <div id="pagination">
+        {{- paginate | default_pagination: anchor: 'pagination' -}}
+      </div>
+    {% endpaginate %}
+  output: "Draught of Immortality\n  \nGlacier ice\n  \n\n  <div id=\"pagination\"><span class=\"page current\">1</span> <span class=\"page\"><a href=\"/services/liquid_rendering/resource?page=2#pagination\" title=\"\">2</a></span> <span class=\"next\"><a href=\"/services/liquid_rendering/resource?page=2#pagination\" title=\"\">Next &raquo;</a></span></div>"
+- name: external_video_tag
+  page: filters/external_video_tag
+  liquid: |-
+    {% for media in product.media %}
+      {% if media.media_type == 'external_video' %}
+        {% if media.host == 'youtube' %}
+          {{ media | external_video_url: color: 'white' | external_video_tag }}
+        {% elsif media.host == 'vimeo' %}
+          {{ media | external_video_url: loop: '1', muted: '1' | external_video_tag }}
+        {% endif %}
+      {% endif %}
+    {% endfor %}
+  output: <iframe frameborder="0" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen="allowfullscreen" src="https://www.youtube.com/embed/vj01PAffOac?color=white&amp;controls=1&amp;enablejsapi=1&amp;modestbranding=1&amp;origin=https%3A%2F%2Fpolinas-potent-potions.myshopify.com&amp;playsinline=1&amp;rel=0" title="Potion beats"></iframe>
+- name: external_video_tag
+  page: filters/external_video_tag
+  liquid: |-
+    {% for media in product.media %}
+      {% if media.media_type == 'external_video' %}
+        {% if media.host == 'youtube' %}
+          {{ media | external_video_url: color: 'white' | external_video_tag: class:'youtube-video' }}
+        {% endif %}
+      {% endif %}
+    {% endfor %}
+  output: <iframe frameborder="0" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen="allowfullscreen" class="youtube-video" src="https://www.youtube.com/embed/vj01PAffOac?color=white&amp;controls=1&amp;enablejsapi=1&amp;modestbranding=1&amp;origin=https%3A%2F%2Fpolinas-potent-potions.myshopify.com&amp;playsinline=1&amp;rel=0" title="Potion beats"></iframe>
+- name: external_video_url
+  page: filters/external_video_url
+  liquid: |-
+    {% for media in product.media %}
+      {% if media.media_type == 'external_video' %}
+        {% if media.host == 'youtube' %}
+          {{ media | external_video_url: color: 'white' | external_video_tag }}
+        {% elsif media.host == 'vimeo' %}
+          {{ media | external_video_url: loop: '1', muted: '1' | external_video_tag }}
+        {% endif %}
+      {% endif %}
+    {% endfor %}
+  output: <iframe frameborder="0" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen="allowfullscreen" src="https://www.youtube.com/embed/vj01PAffOac?color=white&amp;controls=1&amp;enablejsapi=1&amp;modestbranding=1&amp;origin=https%3A%2F%2Fpolinas-potent-potions.myshopify.com&amp;playsinline=1&amp;rel=0" title="Potion beats"></iframe>
+- name: file_img_url
+  page: filters/file_img_url
+  liquid: "{{ 'potions-header.png' | file_img_url }}"
+  output: "//polinas-potent-potions.myshopify.com/cdn/shop/files/potions-header_small.png?v=4246568442683817558"
+- name: file_img_url
+  page: filters/file_img_url
+  liquid: "{{ 'potions-header.png' | file_img_url: 'large' }}"
+  output: "//polinas-potent-potions.myshopify.com/cdn/shop/files/potions-header_large.png?v=4246568442683817558"
+- name: file_url
+  page: filters/file_url
+  liquid: "{{ 'disclaimer.pdf' | file_url }}"
+  output: "//polinas-potent-potions.myshopify.com/cdn/shop/files/disclaimer.pdf?v=9043651738044769859"
+- name: font_face
+  page: filters/font_face
+  liquid: "{{ settings.type_header_font | font_face }}"
+  output: |-
+    @font-face {
+      font-family: Assistant;
+      font-weight: 400;
+      font-style: normal;
+      src: url("//polinas-potent-potions.myshopify.com/cdn/fonts/assistant/assistant_n4.9120912a469cad1cc292572851508ca49d12e768.woff2") format("woff2"),
+           url("//polinas-potent-potions.myshopify.com/cdn/fonts/assistant/assistant_n4.6e9875ce64e0fefcd3f4446b7ec9036b3ddd2985.woff") format("woff");
+    }
+- name: font_face
+  page: filters/font_face
+  liquid: "{{ settings.type_header_font | font_face: font_display: 'swap' }}"
+  output: |-
+    @font-face {
+      font-family: Assistant;
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+      src: url("//polinas-potent-potions.myshopify.com/cdn/fonts/assistant/assistant_n4.9120912a469cad1cc292572851508ca49d12e768.woff2") format("woff2"),
+           url("//polinas-potent-potions.myshopify.com/cdn/fonts/assistant/assistant_n4.6e9875ce64e0fefcd3f4446b7ec9036b3ddd2985.woff") format("woff");
+    }
+- name: font_modify
+  page: filters/font_modify
+  liquid: |-
+    {%- assign bold_font = settings.type_body_font | font_modify: 'weight', 'bold' -%}
+
+    h2 {
+      font-weight: {{ bold_font.weight }};
+    }
+  output: |-
+    h2 {
+      font-weight: 700;
+    }
+- name: font_url
+  page: filters/font_url
+  liquid: "{{ settings.type_header_font | font_url }}"
+  output: "//polinas-potent-potions.myshopify.com/cdn/fonts/assistant/assistant_n4.9120912a469cad1cc292572851508ca49d12e768.woff2"
+- name: font_url
+  page: filters/font_url
+  liquid: "{{ settings.type_header_font | font_url: 'woff' }}"
+  output: "//polinas-potent-potions.myshopify.com/cdn/fonts/assistant/assistant_n4.6e9875ce64e0fefcd3f4446b7ec9036b3ddd2985.woff"
+- name: format_address
+  page: filters/format_address
+  liquid: "{{ shop.address | format_address }}"
+  output: "<p>Polina&#39;s Potions, LLC<br>150 Elgin Street<br>8th floor<br>Ottawa ON K2P 1L4<br>Canada</p>"
+- name: format_address
+  page: filters/format_address
+  liquid: "{{ customer.default_address | format_address }}"
+  output: "<p>Cornelius Potionmaker<br>12 Phoenix Feather Alley<br>1<br>Calgary AB T1X 0L4<br>Canada</p>"
+- name: global_asset_url
+  page: filters/global_asset_url
+  liquid: |-
+    {{ 'lightbox.js' | global_asset_url | script_tag }}
+
+    {{ 'lightbox.css' | global_asset_url | stylesheet_tag }}
+  output: |-
+    <script src="//polinas-potent-potions.myshopify.com/cdn/s/global/lightbox.js" type="text/javascript"></script>
+
+    <link href="//polinas-potent-potions.myshopify.com/cdn/s/global/lightbox.css" rel="stylesheet" type="text/css" media="all" />
+- name: handleize
+  page: filters/handleize
+  liquid: |-
+    {{ product.title | handleize }}
+    {{ product.title | handle }}
+  output: |-
+    health-potion
+    health-potion
+- name: hex_to_rgba
+  page: filters/hex_to_rgba
+  liquid: "{{ '#EA5AB9' | hex_to_rgba }}"
+  output: rgba(234,90,185,1)
+- name: hex_to_rgba
+  page: filters/hex_to_rgba
+  liquid: "{{ '#EA5AB9' | hex_to_rgba: 0.5 }}"
+  output: rgba(234,90,185,0.5)
+- name: highlight
+  page: filters/highlight
+  liquid: |-
+    {% for item in search.results %}
+      {% if item.object_type == 'product' %}
+        {{ item.description | highlight: search.terms }}
+      {% else %}
+        {{ item.content | highlight: search.terms }}
+      {% endif %}
+    {% endfor %}
+  output: This is a <strong class="highlight">love</strong> potion.
+- name: highlight_active_tag
+  page: filters/highlight_active_tag
+  liquid: |-
+    {% for tag in collection.all_tags %}
+      {{- tag | highlight_active_tag | link_to_tag: tag }}
+    {% endfor %}
+  output: |-
+    <a href="/services/liquid_rendering/extra-potent" title="Show products matching tag extra-potent"><span class="active">extra-potent</span></a>
+
+    <a href="/services/liquid_rendering/fresh" title="Show products matching tag fresh">fresh</a>
+
+    <a href="/services/liquid_rendering/healing" title="Show products matching tag healing">healing</a>
+
+    <a href="/services/liquid_rendering/ingredients" title="Show products matching tag ingredients">ingredients</a>
+- name: hmac_sha1
+  page: filters/hmac_sha1
+  liquid: |-
+    {%- assign secret_potion = 'Polyjuice' | hmac_sha1: 'Polina' -%}
+
+    My secret potion: {{ secret_potion }}
+  output: 'My secret potion: 63304203b005ea4bc80546f1c6fdfe252d2062b2'
+- name: hmac_sha256
+  page: filters/hmac_sha256
+  liquid: |-
+    {%- assign secret_potion = 'Polyjuice' | hmac_sha256: 'Polina' -%}
+
+    My secret potion: {{ secret_potion }}
+  output: 'My secret potion: 8e0d5d65cff1242a4af66c8f4a32854fd5fb80edcc8aabe9b302b29c7c71dc20'
+- name: image_tag
+  page: filters/image_tag
+  liquid: "{{ product | image_url: width: 200 | image_tag }}"
+  output: <img src="//polinas-potent-potions.myshopify.com/cdn/shop/files/science-beakers-blue-light-new.jpg?v=1683744744&amp;width=200" alt="Health potion" srcset="//polinas-potent-potions.myshopify.com/cdn/shop/files/science-beakers-blue-light-new.jpg?v=1683744744&amp;width=200 200w" width="200" height="133">
+- name: image_tag
+  page: filters/image_tag
+  liquid: "{{ images['potions-header.png'] | image_url: width: 300 | image_tag }}"
+  output: <img src="//polinas-potent-potions.myshopify.com/cdn/shop/files/potions-header.png?v=1650325393&amp;width=300" alt="" srcset="//polinas-potent-potions.myshopify.com/cdn/shop/files/potions-header.png?v=1650325393&amp;width=300 300w" width="300" height="173" style="object-position:1.9231% 9.7917%;">
+- name: image_tag
+  page: filters/image_tag
+  liquid: |-
+    <!-- With a width -->
+    {{ product | image_url: width: 400 | image_tag: width: 300 }}
+
+    <!-- With the width set to nil -->
+    {{ product | image_url: width: 400 | image_tag: width: nil }}
+  output: |-
+    <!-- With a width -->
+    <img src="//polinas-potent-potions.myshopify.com/cdn/shop/files/science-beakers-blue-light-new.jpg?v=1683744744&amp;width=400" alt="Health potion" srcset="//polinas-potent-potions.myshopify.com/cdn/shop/files/science-beakers-blue-light-new.jpg?v=1683744744&amp;width=300 300w, //polinas-potent-potions.myshopify.com/cdn/shop/files/science-beakers-blue-light-new.jpg?v=1683744744&amp;width=352 352w" width="300">
+
+    <!-- With the width set to nil -->
+    <img src="//polinas-potent-potions.myshopify.com/cdn/shop/files/science-beakers-blue-light-new.jpg?v=1683744744&amp;width=400" alt="Health potion" srcset="//polinas-potent-potions.myshopify.com/cdn/shop/files/science-beakers-blue-light-new.jpg?v=1683744744&amp;width=352 352w">
+- name: image_tag
+  page: filters/image_tag
+  liquid: |-
+    <!-- With a height -->
+    {{ product | image_url: width: 400 | image_tag: height: 300 }}
+
+    <!-- With the height set to nil -->
+    {{ product | image_url: width: 400 | image_tag: height: nil }}
+  output: |-
+    <!-- With a height -->
+    <img src="//polinas-potent-potions.myshopify.com/cdn/shop/files/science-beakers-blue-light-new.jpg?v=1683744744&amp;width=400" alt="Health potion" srcset="//polinas-potent-potions.myshopify.com/cdn/shop/files/science-beakers-blue-light-new.jpg?v=1683744744&amp;width=352 352w" height="300">
+
+    <!-- With the height set to nil -->
+    <img src="//polinas-potent-potions.myshopify.com/cdn/shop/files/science-beakers-blue-light-new.jpg?v=1683744744&amp;width=400" alt="Health potion" srcset="//polinas-potent-potions.myshopify.com/cdn/shop/files/science-beakers-blue-light-new.jpg?v=1683744744&amp;width=352 352w">
+- name: image_tag
+  page: filters/image_tag
+  liquid: "{{ product | image_url: width: 200 | image_tag: sizes: '(min-width:1600px) 960px, (min-width: 750px) calc((100vw - 11.5rem) / 2), calc(100vw - 4rem)' }}"
+  output: '<img src="//polinas-potent-potions.myshopify.com/cdn/shop/files/science-beakers-blue-light-new.jpg?v=1683744744&amp;width=200" alt="Health potion" srcset="//polinas-potent-potions.myshopify.com/cdn/shop/files/science-beakers-blue-light-new.jpg?v=1683744744&amp;width=200 200w" width="200" height="133" sizes="(min-width:1600px) 960px, (min-width: 750px) calc((100vw - 11.5rem) / 2), calc(100vw - 4rem)">'
+- name: image_tag
+  page: filters/image_tag
+  liquid: "{{ product | image_url: width: 600 | image_tag: widths: '200, 300, 400' }}"
+  output: <img src="//polinas-potent-potions.myshopify.com/cdn/shop/files/science-beakers-blue-light-new.jpg?v=1683744744&amp;width=600" alt="Health potion" srcset="//polinas-potent-potions.myshopify.com/cdn/shop/files/science-beakers-blue-light-new.jpg?v=1683744744&amp;width=200 200w, //polinas-potent-potions.myshopify.com/cdn/shop/files/science-beakers-blue-light-new.jpg?v=1683744744&amp;width=300 300w, //polinas-potent-potions.myshopify.com/cdn/shop/files/science-beakers-blue-light-new.jpg?v=1683744744&amp;width=400 400w" width="600" height="400">
+- name: image_tag
+  page: filters/image_tag
+  liquid: "{{ product | image_url: width: 200 | image_tag: srcset: nil }}"
+  output: <img src="//polinas-potent-potions.myshopify.com/cdn/shop/files/science-beakers-blue-light-new.jpg?v=1683744744&amp;width=200" alt="Health potion" width="200" height="133">
+- name: image_tag
+  page: filters/image_tag
+  liquid: '{{ product | image_url: width: 200 | image_tag: alt: "My image''s alt text" }}'
+  output: <img src="//polinas-potent-potions.myshopify.com/cdn/shop/files/science-beakers-blue-light-new.jpg?v=1683744744&amp;width=200" alt="My image&#39;s alt text" srcset="//polinas-potent-potions.myshopify.com/cdn/shop/files/science-beakers-blue-light-new.jpg?v=1683744744&amp;width=200 200w" width="200" height="133">
+- name: image_tag
+  page: filters/image_tag
+  liquid: "{{ product | image_url: width: 200 | image_tag: class: 'custom-class', loading: 'lazy' }}"
+  output: <img src="//polinas-potent-potions.myshopify.com/cdn/shop/files/science-beakers-blue-light-new.jpg?v=1683744744&amp;width=200" alt="Health potion" srcset="//polinas-potent-potions.myshopify.com/cdn/shop/files/science-beakers-blue-light-new.jpg?v=1683744744&amp;width=200 200w" width="200" height="133" loading="lazy" class="custom-class">
+- name: image_url
+  page: filters/image_url
+  liquid: "{{ product | image_url: width: 450 }}"
+  output: "//polinas-potent-potions.myshopify.com/cdn/shop/files/science-beakers-blue-light-new.jpg?v=1683744744&width=450"
+- name: image_url
+  page: filters/image_url
+  liquid: "{{ product | image_url: width: 450 }}"
+  output: "//polinas-potent-potions.myshopify.com/cdn/shop/files/science-beakers-blue-light-new.jpg?v=1683744744&width=450"
+- name: image_url
+  page: filters/image_url
+  liquid: "{{ product | image_url: height: 450 }}"
+  output: "//polinas-potent-potions.myshopify.com/cdn/shop/files/science-beakers-blue-light-new.jpg?height=450&v=1683744744"
+- name: image_url
+  page: filters/image_url
+  liquid: |-
+    {{ product | image_url: width: 400, height: 400, crop: 'bottom' }}
+
+    {{ product | image_url: crop: 'region', crop_left: 32, crop_top: 32, crop_width: 512, crop_height: 512 }}
+
+    {{ product | image_url: crop: 'region', width: 100, height: 100, crop_left: 32, crop_top: 32, crop_width: 512, crop_height: 512 }}
+  output: |-
+    //polinas-potent-potions.myshopify.com/cdn/shop/files/science-beakers-blue-light-new.jpg?crop=bottom&height=400&v=1683744744&width=400
+
+    //polinas-potent-potions.myshopify.com/cdn/shop/files/science-beakers-blue-light-new.jpg?crop=region&crop_height=512&crop_left=32&crop_top=32&crop_width=512&v=1683744744
+
+    //polinas-potent-potions.myshopify.com/cdn/shop/files/science-beakers-blue-light-new.jpg?crop=region&crop_height=512&crop_left=32&crop_top=32&crop_width=512&height=100&v=1683744744&width=100
+- name: image_url
+  page: filters/image_url
+  liquid: "{{ product | image_url: width: 450, format: 'pjpg' }}"
+  output: "//polinas-potent-potions.myshopify.com/cdn/shop/files/science-beakers-blue-light-new.jpg?format=pjpg&v=1683744744&width=450"
+- name: image_url
+  page: filters/image_url
+  liquid: "{{ product | image_url: width: 400, height: 400, pad_color: '000' }}"
+  output: "//polinas-potent-potions.myshopify.com/cdn/shop/files/science-beakers-blue-light-new.jpg?height=400&pad_color=000&v=1683744744&width=400"
+- name: image_url
+  page: filters/image_url
+  liquid: "{{ product | image_url: width: 450, quality: 80 }}"
+  output: "//polinas-potent-potions.myshopify.com/cdn/shop/files/science-beakers-blue-light-new.jpg?quality=80&v=1683744744&width=450"
+- name: img_tag
+  page: filters/img_tag
+  liquid: "{{ product | img_tag }}"
+  output: <img src="//polinas-potent-potions.myshopify.com/cdn/shop/files/science-beakers-blue-light-new_small.jpg?v=1683744744" alt="" />
+- name: img_tag
+  page: filters/img_tag
+  liquid: "{{ product | img_tag: 'image alt text', '', '450x450' }}"
+  output: <img src="//polinas-potent-potions.myshopify.com/cdn/shop/files/science-beakers-blue-light-new_450x450.jpg?v=1683744744" alt="image alt text" class="" />
+- name: img_url
+  page: filters/img_url
+  liquid: "{{ product | img_url }}"
+  output: "//polinas-potent-potions.myshopify.com/cdn/shop/files/science-beakers-blue-light-new_small.jpg?v=1683744744"
+- name: img_url
+  page: filters/img_url
+  liquid: |-
+    {{ product | img_url: '480x' }}
+
+    {{ product | img_url: 'x480' }}
+
+    {{ product | img_url: '480x480' }}
+
+    {{ product | img_url: 'large' }}
+  output: |-
+    //polinas-potent-potions.myshopify.com/cdn/shop/files/science-beakers-blue-light-new_480x.jpg?v=1683744744
+
+    //polinas-potent-potions.myshopify.com/cdn/shop/files/science-beakers-blue-light-new_x480.jpg?v=1683744744
+
+    //polinas-potent-potions.myshopify.com/cdn/shop/files/science-beakers-blue-light-new_480x480.jpg?v=1683744744
+
+    //polinas-potent-potions.myshopify.com/cdn/shop/files/science-beakers-blue-light-new_large.jpg?v=1683744744
+- name: img_url
+  page: filters/img_url
+  liquid: "{{ product | img_url: crop: 'bottom' }}"
+  output: "//polinas-potent-potions.myshopify.com/cdn/shop/files/science-beakers-blue-light-new_small.jpg?v=1683744744"
+- name: img_url
+  page: filters/img_url
+  liquid: "{{ product | img_url: format: 'pjpg' }}"
+  output: "//polinas-potent-potions.myshopify.com/cdn/shop/files/science-beakers-blue-light-new_small.jpg?v=1683744744"
+- name: img_url
+  page: filters/img_url
+  liquid: "{{ product | img_url: scale: 2 }}"
+  output: "//polinas-potent-potions.myshopify.com/cdn/shop/files/science-beakers-blue-light-new_small.jpg?v=1683744744"
+- name: inline_asset_content
+  page: filters/inline_asset_content
+  liquid: "{{ 'icon.svg' | inline_asset_content }}"
+  output: <svg xmlns="http://www.w3.org/2000/svg"/>
+- name: item_count_for_variant
+  page: filters/item_count_for_variant
+  liquid: "{{ cart | item_count_for_variant: 39888235757633 }}"
+  output: '1'
+- name: line_items_for
+  page: filters/line_items_for
+  liquid: |-
+    {% assign product = all_products['bloodroot-whole'] %}
+    {% assign line_items = cart | line_items_for: product %}
+
+    Total cart quantity for product: {{ line_items | sum: 'quantity' }}
+  output: 'Total cart quantity for product: 1'
+- name: line_items_for
+  page: filters/line_items_for
+  liquid: |-
+    {% assign product = all_products['bloodroot-whole'] %}
+    {% assign variant = product.variants.first %}
+    {% assign line_items = cart | line_items_for: variant %}
+
+    Total cart quantity for variant: {{ line_items | sum: 'quantity' }}
+  output: 'Total cart quantity for variant: 1'
+- name: link_to
+  page: filters/link_to
+  liquid: "{{ 'Shopify' | link_to: 'https://www.shopify.com' }}"
+  output: <a href="https://www.shopify.com" title="" rel="nofollow">Shopify</a>
+- name: link_to
+  page: filters/link_to
+  liquid: "{{ 'Shopify' | link_to: 'https://www.shopify.com', class: 'link-class' }}"
+  output: <a class="link-class" href="https://www.shopify.com" rel="nofollow">Shopify</a>
+- name: link_to_add_tag
+  page: filters/link_to_add_tag
+  liquid: |-
+    {% for tag in collection.all_tags %}
+      {%- if current_tags contains tag -%}
+        {{ tag }}
+      {%- else -%}
+        {{ tag | link_to_add_tag: tag }}
+      {%- endif -%}
+    {% endfor %}
+  output: |-
+    <a href="/services/liquid_rendering/extra-potent" title="Narrow selection to products matching tag extra-potent">extra-potent</a>
+
+    <a href="/services/liquid_rendering/fresh" title="Narrow selection to products matching tag fresh">fresh</a>
+
+    <a href="/services/liquid_rendering/healing" title="Narrow selection to products matching tag healing">healing</a>
+
+    <a href="/services/liquid_rendering/ingredients" title="Narrow selection to products matching tag ingredients">ingredients</a>
+- name: link_to_remove_tag
+  page: filters/link_to_remove_tag
+  liquid: |-
+    {% for tag in collection.all_tags %}
+      {%- if current_tags contains tag -%}
+        {{ tag | link_to_remove_tag: tag }}
+      {%- else -%}
+        {{ tag | link_to_add_tag: tag }}
+      {%- endif -%}
+    {% endfor %}
+  output: |-
+    <a href="/services/liquid_rendering/extra-potent" title="Narrow selection to products matching tag extra-potent">extra-potent</a>
+
+    <a href="/services/liquid_rendering/fresh" title="Narrow selection to products matching tag fresh">fresh</a>
+
+    <a href="/services/liquid_rendering/healing" title="Narrow selection to products matching tag healing">healing</a>
+
+    <a href="/services/liquid_rendering/ingredients" title="Narrow selection to products matching tag ingredients">ingredients</a>
+- name: link_to_tag
+  page: filters/link_to_tag
+  liquid: |-
+    {% for tag in collection.all_tags %}
+      {{- tag | link_to_tag: tag }}
+    {% endfor %}
+  output: |-
+    <a href="/services/liquid_rendering/extra-potent" title="Show products matching tag extra-potent">extra-potent</a>
+
+    <a href="/services/liquid_rendering/fresh" title="Show products matching tag fresh">fresh</a>
+
+    <a href="/services/liquid_rendering/healing" title="Show products matching tag healing">healing</a>
+
+    <a href="/services/liquid_rendering/ingredients" title="Show products matching tag ingredients">ingredients</a>
+- name: link_to_type
+  page: filters/link_to_type
+  liquid: "{{ 'Health' | link_to_type }}"
+  output: <a href="/collections/types?q=Health" title="Health">Health</a>
+- name: link_to_type
+  page: filters/link_to_type
+  liquid: "{{ 'Health' | link_to_type: class: 'link-class' }}"
+  output: <a class="link-class" href="/collections/types?q=Health" title="Health">Health</a>
+- name: link_to_vendor
+  page: filters/link_to_vendor
+  liquid: '{{ "Polina''s Potent Potions" | link_to_vendor }}'
+  output: <a href="/collections/vendors?q=Polina%27s%20Potent%20Potions" title="Polina&#39;s Potent Potions">Polina's Potent Potions</a>
+- name: link_to_vendor
+  page: filters/link_to_vendor
+  liquid: '{{ "Polina''s Potent Potions" | link_to_vendor: class: ''link-class'' }}'
+  output: <a class="link-class" href="/collections/vendors?q=Polina%27s%20Potent%20Potions" title="Polina&#39;s Potent Potions">Polina's Potent Potions</a>
+- name: md5
+  page: filters/md5
+  liquid: "{{ '' | md5 }}"
+  output: d41d8cd98f00b204e9800998ecf8427e
+- name: media_tag
+  page: filters/media_tag
+  liquid: |-
+    {% for media in product.media %}
+      {{- media | media_tag }}
+    {% endfor %}
+  output: |-
+    <iframe frameborder="0" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen="allowfullscreen" src="https://www.youtube.com/embed/vj01PAffOac?controls=1&amp;enablejsapi=1&amp;modestbranding=1&amp;origin=https%3A%2F%2Fpolinas-potent-potions.myshopify.com&amp;playsinline=1&amp;rel=0" title="Potion beats"></iframe>
+
+    <video playsinline="playsinline" controls="controls" preload="metadata" aria-label="Potion beats" poster="//polinas-potent-potions.myshopify.com/cdn/shop/products/4edc28a708b7405093a927cebe794f1a.thumbnail.0000000_small.jpg?v=1655255324"><source src="//polinas-potent-potions.myshopify.com/cdn/shop/videos/c/vp/4edc28a708b7405093a927cebe794f1a/4edc28a708b7405093a927cebe794f1a.HD-1080p-7.2Mbps.mp4?v=0" type="video/mp4"><img src="//polinas-potent-potions.myshopify.com/cdn/shop/products/4edc28a708b7405093a927cebe794f1a.thumbnail.0000000_small.jpg?v=1655255324"></video>
+- name: media_tag
+  page: filters/media_tag
+  liquid: |-
+    {% for media in product.media %}
+      {{- media | media_tag: image_size: '400x' }}
+    {% endfor %}
+  output: |-
+    <iframe frameborder="0" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen="allowfullscreen" image_size="400x" src="https://www.youtube.com/embed/vj01PAffOac?controls=1&amp;enablejsapi=1&amp;modestbranding=1&amp;origin=https%3A%2F%2Fpolinas-potent-potions.myshopify.com&amp;playsinline=1&amp;rel=0" title="Potion beats"></iframe>
+
+    <video playsinline="playsinline" controls="controls" preload="metadata" aria-label="Potion beats" poster="//polinas-potent-potions.myshopify.com/cdn/shop/products/4edc28a708b7405093a927cebe794f1a.thumbnail.0000000_400x.jpg?v=1655255324"><source src="//polinas-potent-potions.myshopify.com/cdn/shop/videos/c/vp/4edc28a708b7405093a927cebe794f1a/4edc28a708b7405093a927cebe794f1a.HD-1080p-7.2Mbps.mp4?v=0" type="video/mp4"><img src="//polinas-potent-potions.myshopify.com/cdn/shop/products/4edc28a708b7405093a927cebe794f1a.thumbnail.0000000_400x.jpg?v=1655255324"></video>
+- name: metafield_tag
+  page: filters/metafield_tag
+  liquid: |-
+    <!-- boolean -->
+    {{ product.metafields.information.seasonal | metafield_tag }}
+
+    <!-- collection_reference -->
+    {{ product.metafields.information.related_collection | metafield_tag }}
+
+    <!-- color -->
+    {{ product.metafields.details.potion_color | metafield_tag }}
+
+    <!-- date -->
+    {{ product.metafields.information.expiry | metafield_tag }}
+
+    <!-- date_time -->
+    {{ product.metafields.information.brew_date | metafield_tag }}
+
+    <!-- json -->
+    {{ product.metafields.information.burn_temperature | metafield_tag }}
+
+    <!-- money -->
+    {{ product.metafields.details.price_per_ml | metafield_tag }}
+
+    <!-- multi_line_text_field -->
+    {{ product.metafields.information.shipping | metafield_tag }}
+
+    <!-- number_decimal -->
+    {{ product.metafields.information.salinity | metafield_tag }}
+
+    <!-- number_integer -->
+    {{ product.metafields.information.doses_per_day | metafield_tag }}
+
+    <!-- page_reference -->
+    {{ product.metafields.information.dosage | metafield_tag }}
+
+    <!-- product_reference -->
+    {{ product.metafields.information.related_product | metafield_tag }}
+
+    <!-- rating -->
+    {{ product.metafields.details.rating | metafield_tag }}
+
+    <!-- single_line_text_field -->
+    {{ product.metafields.information.directions | metafield_tag }}
+
+    <!-- url -->
+    {{ product.metafields.information.health | metafield_tag }}
+
+    <!-- variant_reference -->
+    {{ product.metafields.information.best_seller | metafield_tag }}
+
+    <!-- rich_text_field -->
+    {{ product.metafields.information.rich_description | metafield_tag }}
+  output: |-
+    <!-- boolean -->
+    <span class="metafield-boolean">false</span>
+
+    <!-- collection_reference -->
+    <a href="/collections/sale-potions" class="metafield-collection_reference">Sale potions</a>
+
+    <!-- color -->
+    <span class="metafield-color">#ff0000</span>
+
+    <!-- date -->
+    <time datetime="2040-01-01" class="metafield-date">January 1, 2040</time>
+
+    <!-- date_time -->
+    <time datetime="2022-06-22T13:00:00Z" class="metafield-date_time">Jun 22, 2022, 1:00 pm</time>
+
+    <!-- json -->
+    <script type="application/json" class="metafield-json">{"temperature":"700","unit":"degrees","scale":"Fahrenheit"}</script>
+
+    <!-- money -->
+    <span class="metafield-money">$0.10 CAD</span>
+
+    <!-- multi_line_text_field -->
+    <span class="metafield-multi_line_text_field">All health potions are made to order, so it might take up to 2 weeks before your order can be shipped.<br />
+    <br />
+    Thanks for your patience!</span>
+
+    <!-- number_decimal -->
+    <span class="metafield-number_decimal">8.4</span>
+
+    <!-- number_integer -->
+    <span class="metafield-number_integer">3</span>
+
+    <!-- page_reference -->
+    <a href="/pages/potion-dosages" class="metafield-page_reference">Potion dosages</a>
+
+    <!-- product_reference -->
+    <a href="/products/dried-chamomile" class="metafield-product_reference">Dried chamomile</a>
+
+    <!-- rating -->
+    <span class="metafield-rating">4.5</span>
+
+    <!-- single_line_text_field -->
+    <span class="metafield-single_line_text_field">Take with a meal.</span>
+
+    <!-- url -->
+    <a href="https://www.canada.ca/en/health-canada/services/food-nutrition/legislation-guidelines/acts-regulations/canada-food-drugs.html" class="metafield-url">www.canada.ca/en/health-canada/services/food-nutrition/legislation-guidelines/acts-regulations/canada-food-drugs.html</a>
+
+    <!-- variant_reference -->
+    <a href="/products/health-potion?variant=39897499762753" class="metafield-variant_reference">S / Medium</a>
+
+    <!-- rich_text_field -->
+    <div class="metafield-rich_text_field"><h3>Are you low on health? Well we&#39;ve got the potion just for you!</h3><p>Just need a top up? Almost dead? In between? No need to worry because we have a range of sizes and strengths!</p></div>
+- name: metafield_tag
+  page: filters/metafield_tag
+  liquid: "{{ product.metafields.details.scale_width | metafield_tag }}"
+  output: <span class="metafield-dimension"><span class="metafield-dimension_value">3 </span><span class="metafield-dimension_unit">cm</span></span>
+- name: metafield_tag
+  page: filters/metafield_tag
+  liquid: |-
+    <!-- Image -->
+    {{ product.metafields.information.promo_image | metafield_tag }}
+
+    <!-- Video -->
+    {{ product.metafields.information.promo_video | metafield_tag }}
+
+    <!-- Other -->
+    {{ product.metafields.information.disclaimers | metafield_tag }}
+  output: |-
+    <!-- Image -->
+    <img src="//polinas-potent-potions.myshopify.com/cdn/shop/files/potions-header.png?v=1650325393" loading="lazy" class="metafield-file_reference">
+
+    <!-- Video -->
+    <video playsinline="playsinline" preload="metadata" poster="//polinas-potent-potions.myshopify.com/cdn/shop/files/preview_images/4733c31cd9d744f6994f61458fda85e6.thumbnail.0000000_small.jpg?v=1655257099"><source src="//polinas-potent-potions.myshopify.com/cdn/shop/videos/c/vp/4733c31cd9d744f6994f61458fda85e6/4733c31cd9d744f6994f61458fda85e6.HD-1080p-7.2Mbps.mp4?v=0" type="video/mp4"><img src="//polinas-potent-potions.myshopify.com/cdn/shop/files/preview_images/4733c31cd9d744f6994f61458fda85e6.thumbnail.0000000_small.jpg?v=1655257099"></video>
+
+    <!-- Other -->
+    <a href="//polinas-potent-potions.myshopify.com/cdn/shop/files/disclaimer.pdf?v=9043651738044769859" class="metafield-file_reference"><img src="//polinas-potent-potions.myshopify.com/cdn/shop/files/preview_images/document-7f23220eb4be7eeaa6e225738b97d943f22e74367cd2d7544fc3b37fb36acd71.png?v=1653087800" loading="lazy"></a>
+- name: metafield_tag
+  page: filters/metafield_tag
+  liquid: |-
+    <!-- <ul> element -->
+    {{ product.metafields.information.ingredients | metafield_tag: field: 'name' }}
+
+    <!-- <ol> element -->
+    {{ product.metafields.information.ingredients | metafield_tag: field: 'name', list_format: 'ordered' }}
+  output: |-
+    <!-- <ul> element -->
+    <ul class="metafield-single_line_text_field-array"><li class="metafield-single_line_text_field">Spinach</li><li class="metafield-single_line_text_field">Kale</li><li class="metafield-single_line_text_field">Mushrooms</li></ul>
+
+    <!-- <ol> element -->
+    <ol class="metafield-single_line_text_field-array"><li class="metafield-single_line_text_field">Spinach</li><li class="metafield-single_line_text_field">Kale</li><li class="metafield-single_line_text_field">Mushrooms</li></ol>
+- name: metafield_tag
+  page: filters/metafield_tag
+  liquid: |-
+    <!-- <ul> element -->
+    {{ product.metafields.information.pickup_locations | metafield_tag }}
+
+    <!-- <ol> element -->
+    {{ product.metafields.information.pickup_locations | metafield_tag: list_format: 'ordered' }}
+  output: |-
+    <!-- <ul> element -->
+    <ul class="metafield-single_line_text_field-array"><li class="metafield-single_line_text_field">Ottawa</li><li class="metafield-single_line_text_field">Toronto</li><li class="metafield-single_line_text_field">Montreal</li><li class="metafield-single_line_text_field">Vancouver</li></ul>
+
+    <!-- <ol> element -->
+    <ol class="metafield-single_line_text_field-array"><li class="metafield-single_line_text_field">Ottawa</li><li class="metafield-single_line_text_field">Toronto</li><li class="metafield-single_line_text_field">Montreal</li><li class="metafield-single_line_text_field">Vancouver</li></ol>
+- name: metafield_tag
+  page: filters/metafield_tag
+  liquid: "{{ product.metafields.information.primary_ingredient | metafield_tag: field: 'name' }}"
+  output: <span class="metafield-single_line_text_field">Spinach</span>
+- name: metafield_tag
+  page: filters/metafield_tag
+  liquid: "{{ product.metafields.details.milk_container_volume | metafield_tag }}"
+  output: <span class="metafield-volume"><span class="metafield-volume_value">500 </span><span class="metafield-volume_unit">mL</span></span>
+- name: metafield_tag
+  page: filters/metafield_tag
+  liquid: "{{ product.metafields.details.chamomile_base_weight | metafield_tag }}"
+  output: <span class="metafield-weight"><span class="metafield-weight_value">50 </span><span class="metafield-weight_unit">g</span></span>
+- name: metafield_text
+  page: filters/metafield_text
+  liquid: "{{ product.metafields.information.dosage | metafield_text }}"
+  output: Potion dosages
+- name: metafield_text
+  page: filters/metafield_text
+  liquid: "{{ product.metafields.information.ingredients | metafield_text: field: 'name' }}"
+  output: Spinach, Kale, and Mushrooms
+- name: metafield_text
+  page: filters/metafield_text
+  liquid: "{{ product.metafields.information.primary_ingredient | metafield_tag: field: 'name' }}"
+  output: <span class="metafield-single_line_text_field">Spinach</span>
+- name: model_viewer_tag
+  page: filters/model_viewer_tag
+  liquid: |-
+    {% for media in product.media %}
+      {% if media.media_type == 'model' %}
+        {{ media | model_viewer_tag }}
+      {% endif %}
+    {% endfor %}
+  output: '<model-viewer src="//polinas-potent-potions.myshopify.com/cdn/shop/3d/models/o/eb9388299ce0557c/WaterBottle.glb?v=0" camera-controls="true" style="--poster-color: transparent;" data-shopify-feature="1.12" data-shopify-media-id="22064203137089" alt="Potion bottle" poster="//polinas-potent-potions.myshopify.com/cdn/shop/products/WaterBottle_small.jpg?v=1655189057"></model-viewer>'
+- name: model_viewer_tag
+  page: filters/model_viewer_tag
+  liquid: |-
+    {% for media in product.media %}
+      {% if media.media_type == 'model' %}
+        {{ media | model_viewer_tag: interaction-policy: 'allow-when-focused' }}
+      {% endif %}
+    {% endfor %}
+  output: '<model-viewer interaction-policy="allow-when-focused" src="//polinas-potent-potions.myshopify.com/cdn/shop/3d/models/o/eb9388299ce0557c/WaterBottle.glb?v=0" camera-controls="true" style="--poster-color: transparent;" data-shopify-feature="1.12" data-shopify-media-id="22064203137089" alt="Potion bottle" poster="//polinas-potent-potions.myshopify.com/cdn/shop/products/WaterBottle_small.jpg?v=1655189057"></model-viewer>'
+- name: model_viewer_tag
+  page: filters/model_viewer_tag
+  liquid: |-
+    {% for media in product.media %}
+      {% if media.media_type == 'model' %}
+        {{ media | model_viewer_tag: image_size: '400x' }}
+      {% endif %}
+    {% endfor %}
+  output: '<model-viewer src="//polinas-potent-potions.myshopify.com/cdn/shop/3d/models/o/eb9388299ce0557c/WaterBottle.glb?v=0" camera-controls="true" style="--poster-color: transparent;" data-shopify-feature="1.12" data-shopify-media-id="22064203137089" alt="Potion bottle" poster="//polinas-potent-potions.myshopify.com/cdn/shop/products/WaterBottle_400x.jpg?v=1655189057"></model-viewer>'
+- name: money
+  page: filters/money
+  liquid: "{{ product.price | money }}"
+  output: "$10.00"
+- name: money_amount
+  page: filters/money_amount
+  liquid: "{{ product.price | money_amount }}"
+  output: '10.0'
+- name: money_with_currency
+  page: filters/money_with_currency
+  liquid: "{{ product.price | money_with_currency }}"
+  output: "$10.00 CAD"
+- name: money_without_currency
+  page: filters/money_without_currency
+  liquid: "{{ product.price | money_without_currency }}"
+  output: '10.00'
+- name: money_without_trailing_zeros
+  page: filters/money_without_trailing_zeros
+  liquid: "{{ product.price | money_without_trailing_zeros }}"
+  output: "$10"
+- name: payment_type_img_url
+  page: filters/payment_type_img_url
+  liquid: |-
+    {% for type in shop.enabled_payment_types %}
+    <img src="{{ type | payment_type_img_url }}" width="50" height="50" />
+    {% endfor %}
+  output: |-
+    <img src="//polinas-potent-potions.myshopify.com/cdn/shopifycloud/storefront/assets/payment_icons/visa-b614b878.svg" width="50" height="50" />
+
+    <img src="//polinas-potent-potions.myshopify.com/cdn/shopifycloud/storefront/assets/payment_icons/master-f5a74105.svg" width="50" height="50" />
+
+    <img src="//polinas-potent-potions.myshopify.com/cdn/shopifycloud/storefront/assets/payment_icons/american_express-2bdbf0e2.svg" width="50" height="50" />
+
+    <img src="//polinas-potent-potions.myshopify.com/cdn/shopifycloud/storefront/assets/payment_icons/paypal-a7c68b85.svg" width="50" height="50" />
+
+    <img src="//polinas-potent-potions.myshopify.com/cdn/shopifycloud/storefront/assets/payment_icons/diners_club-678e3046.svg" width="50" height="50" />
+
+    <img src="//polinas-potent-potions.myshopify.com/cdn/shopifycloud/storefront/assets/payment_icons/discover-59880595.svg" width="50" height="50" />
+- name: pluralize
+  page: filters/pluralize
+  liquid: 'Cart item count: {{ cart.item_count }} {{ cart.item_count | pluralize: ''item'', ''items'' }}'
+  output: 'Cart item count: 2 items'
+- name: preload_tag
+  page: filters/preload_tag
+  liquid: "{{ 'cart.js' | asset_url | preload_tag: as: 'script' }}"
+  output: <link href="//polinas-potent-potions.myshopify.com/cdn/shop/t/4/assets/cart.js?v=83971781268232213281663872410" as="script" rel="preload">
+- name: preload_tag
+  page: filters/preload_tag
+  liquid: "{{ 'cart.js' | asset_url | preload_tag: as: 'script', type: 'text/javascript' }}"
+  output: <link href="//polinas-potent-potions.myshopify.com/cdn/shop/t/4/assets/cart.js?v=83971781268232213281663872410" as="script" type="text/javascript" rel="preload">
+- name: product_img_url
+  page: filters/product_img_url
+  liquid: "{{ product.featured_image | product_img_url }}"
+  output: "//polinas-potent-potions.myshopify.com/cdn/shop/files/science-beakers-blue-light-new_small.jpg?v=1683744744"
+- name: product_img_url
+  page: filters/product_img_url
+  liquid: "{{ product.images[0] | product_img_url: 'large' }}"
+  output: "//polinas-potent-potions.myshopify.com/cdn/shop/files/science-beakers-blue-light-new_large.jpg?v=1683744744"
+- name: script_tag
+  page: filters/script_tag
+  liquid: "{{ 'cart.js' | asset_url | script_tag }}"
+  output: <script src="//polinas-potent-potions.myshopify.com/cdn/shop/t/4/assets/cart.js?v=83971781268232213281663872410" type="text/javascript"></script>
+- name: script_tag
+  page: filters/script_tag
+  liquid: "{{ 'cart.js' | asset_url | script_tag: type: 'module', defer: true }}"
+  output: <script src="//polinas-potent-potions.myshopify.com/cdn/shop/t/4/assets/cart.js?v=83971781268232213281663872410" type="module" defer="defer"></script>
+- name: sha1
+  page: filters/sha1
+  liquid: |-
+    {%- assign secret_potion = 'Polyjuice' | sha1 -%}
+
+    My secret potion: {{ secret_potion }}
+  output: 'My secret potion: bd0ca3935467e5238d7662ada4df899f09b70d5a'
+- name: sha256
+  page: filters/sha256
+  liquid: |-
+    {%- assign secret_potion = 'Polyjuice' | sha256 -%}
+
+    My secret potion: {{ secret_potion }}
+  output: 'My secret potion: 44ac1d7a2936e30a5de07082fd65d6fe9b1fb658a1a98bfe65bc5959beac5dd0'
+- name: shopify_asset_url
+  page: filters/shopify_asset_url
+  liquid: "{{ 'option_selection.js' | shopify_asset_url }}"
+  output: "//polinas-potent-potions.myshopify.com/cdn/shopifycloud/storefront/assets/themes_support/option_selection-1c713eb4.js"
+- name: sort_by
+  page: filters/sort_by
+  liquid: "{{ collection.url | sort_by: 'best-selling' }}"
+  output: "/collections/sale-potions?sort_by=best-selling"
+- name: standard_event_data
+  page: filters/standard_event_data
+  liquid: '{{ product | standard_event_data: "view", context: "page" }}'
+  output: '{"product":{"id":6786188247105,"title":"Health potion","handle":"health-potion","selectedVariant":null},"context":"page","selectedOptions":[]}'
+- name: standard_event_data
+  page: filters/standard_event_data
+  liquid: '{{ collection | standard_event_data: "view" }}'
+  output: '{"collection":{"id":null,"handle":"all","productsCount":19}}'
+- name: standard_event_data
+  page: filters/standard_event_data
+  liquid: '{{ cart | standard_event_data: "view", context: "dialog" }}'
+  output: '{"context":"dialog","cart":null}'
+- name: structured_data
+  page: filters/structured_data
+  liquid: |-
+    <script type="application/ld+json">
+      {{ product | structured_data }}
+    </script>
+  output: |-
+    <script type="application/ld+json">
+      {"@context":"http:\/\/schema.org\/","@id":"\/products\/crocodile-tears#product","@type":"Product","brand":{"@type":"Brand","name":"Polina's Potent Potions"},"category":"","description":"","image":"https:\/\/polinas-potent-potions.myshopify.com\/cdn\/shop\/products\/amber-beard-oil-bottle.jpg?v=1650642958\u0026width=1920","name":"Crocodile tears","offers":{"@id":"\/products\/crocodile-tears?variant=39888242344001#offer","@type":"Offer","availability":"http:\/\/schema.org\/OutOfStock","price":"56.00","priceCurrency":"CAD","url":"https:\/\/polinas-potent-potions.myshopify.com\/products\/crocodile-tears?variant=39888242344001"},"url":"https:\/\/polinas-potent-potions.myshopify.com\/products\/crocodile-tears"}
+    </script>
+- name: stylesheet_tag
+  page: filters/stylesheet_tag
+  liquid: "{{ 'base.css' | asset_url | stylesheet_tag }}"
+  output: <link href="//polinas-potent-potions.myshopify.com/cdn/shop/t/4/assets/base.css?v=88290808517547527771663872409" rel="stylesheet" type="text/css" media="all" />
+- name: stylesheet_tag
+  page: filters/stylesheet_tag
+  liquid: "{{ 'base.css' | asset_url | stylesheet_tag: fetchpriority: 'high' }}"
+  output: <link href="//polinas-potent-potions.myshopify.com/cdn/shop/t/4/assets/base.css?v=88290808517547527771663872409" rel="stylesheet" type="text/css" media="all" fetchpriority="high" />
+- name: time_tag
+  page: filters/time_tag
+  liquid: "{{ article.created_at | time_tag: '%B %d, %Y' }}"
+  output: <time datetime="2022-04-14T20:56:02Z">April 14, 2022</time>
+- name: time_tag
+  page: filters/time_tag
+  liquid: "{{ article.created_at | time_tag: format: 'abbreviated_date' }}"
+  output: <time datetime="2022-04-14T20:56:02Z">Apr 14, 2022</time>
+- name: time_tag
+  page: filters/time_tag
+  liquid: "{{ article.created_at | time_tag: '%B %d, %Y', datetime: '%Y-%m-%d' }}"
+  output: <time datetime="2022-04-14">April 14, 2022</time>
+- name: time_tag
+  page: filters/time_tag
+  liquid: "{{ article.created_at | time_tag: format: 'month_day_year' }}"
+  output: <time datetime="2022-04-14T20:56:02Z">April 14, 2022</time>
+- name: unit_price_with_measurement
+  page: filters/unit_price_with_measurement
+  liquid: |-
+    {%- assign variant = product.variants.first -%}
+
+    {{ variant.unit_price | unit_price_with_measurement: variant.unit_price_measurement }}
+  output: "$50.00/kg"
+- name: unit_price_with_measurement
+  page: filters/unit_price_with_measurement
+  liquid: |-
+    {%- assign variant = product.variants.first -%}
+
+    {{ variant.unit_price | money_with_currency | unit_price_with_measurement: variant.unit_price_measurement }}
+  output: "$50.00 CAD/kg"
+- name: url_escape
+  page: filters/url_escape
+  liquid: "{{ '<p>Health & Love potions</p>' | url_escape }}"
+  output: "%3Cp%3EHealth%20&%20Love%20potions%3C/p%3E"
+- name: url_for_type
+  page: filters/url_for_type
+  liquid: "{{ 'health' | url_for_type }}"
+  output: "/collections/types?q=health"
+- name: url_for_vendor
+  page: filters/url_for_vendor
+  liquid: '{{ "Polina''s Potent Potions" | url_for_vendor }}'
+  output: "/collections/vendors?q=Polina%27s%20Potent%20Potions"
+- name: url_param_escape
+  page: filters/url_param_escape
+  liquid: "{{ '<p>Health & Love potions</p>' | url_param_escape }}"
+  output: "%3Cp%3EHealth%20%26%20Love%20potions%3C/p%3E"
+- name: video_tag
+  page: filters/video_tag
+  liquid: |-
+    {% for media in product.media %}
+      {% if media.media_type == 'video' %}
+        {{ media | video_tag }}
+      {% endif %}
+    {% endfor %}
+  output: <video playsinline="playsinline" preload="metadata" aria-label="Potion beats" poster="//polinas-potent-potions.myshopify.com/cdn/shop/products/4edc28a708b7405093a927cebe794f1a.thumbnail.0000000_small.jpg?v=1655255324"><source src="//polinas-potent-potions.myshopify.com/cdn/shop/videos/c/vp/4edc28a708b7405093a927cebe794f1a/4edc28a708b7405093a927cebe794f1a.HD-1080p-7.2Mbps.mp4?v=0" type="video/mp4"><img src="//polinas-potent-potions.myshopify.com/cdn/shop/products/4edc28a708b7405093a927cebe794f1a.thumbnail.0000000_small.jpg?v=1655255324"></video>
+- name: video_tag
+  page: filters/video_tag
+  liquid: |-
+    {% for media in product.media %}
+      {% if media.media_type == 'video' %}
+        {{ media | video_tag: image_size: '400x' }}
+      {% endif %}
+    {% endfor %}
+  output: <video playsinline="playsinline" preload="metadata" aria-label="Potion beats" poster="//polinas-potent-potions.myshopify.com/cdn/shop/products/4edc28a708b7405093a927cebe794f1a.thumbnail.0000000_400x.jpg?v=1655255324"><source src="//polinas-potent-potions.myshopify.com/cdn/shop/videos/c/vp/4edc28a708b7405093a927cebe794f1a/4edc28a708b7405093a927cebe794f1a.HD-1080p-7.2Mbps.mp4?v=0" type="video/mp4"><img src="//polinas-potent-potions.myshopify.com/cdn/shop/products/4edc28a708b7405093a927cebe794f1a.thumbnail.0000000_400x.jpg?v=1655255324"></video>
+- name: video_tag
+  page: filters/video_tag
+  liquid: |-
+    {% for media in product.media %}
+      {% if media.media_type == 'video' %}
+        {{ media | video_tag: autoplay: true, loop: true, muted: true, controls: true }}
+      {% endif %}
+    {% endfor %}
+  output: <video playsinline="playsinline" autoplay="autoplay" loop="loop" muted="muted" controls="controls" preload="metadata" aria-label="Potion beats" poster="//polinas-potent-potions.myshopify.com/cdn/shop/products/4edc28a708b7405093a927cebe794f1a.thumbnail.0000000_small.jpg?v=1655255324"><source src="//polinas-potent-potions.myshopify.com/cdn/shop/videos/c/vp/4edc28a708b7405093a927cebe794f1a/4edc28a708b7405093a927cebe794f1a.HD-1080p-7.2Mbps.mp4?v=0" type="video/mp4"><img src="//polinas-potent-potions.myshopify.com/cdn/shop/products/4edc28a708b7405093a927cebe794f1a.thumbnail.0000000_small.jpg?v=1655255324"></video>
+- name: weight_with_unit
+  page: filters/weight_with_unit
+  liquid: |-
+    {%- assign variant = product.variants.first -%}
+
+    {{ variant.weight | weight_with_unit }}
+  output: 0.2 kg
+- name: weight_with_unit
+  page: filters/weight_with_unit
+  liquid: |-
+    {%- assign variant = product.variants.first -%}
+
+    {{ variant.weight | weight_with_unit: variant.weight_unit }}
+  output: 200 g
+- name: within
+  page: filters/within
+  liquid: |-
+    {%- assign collection_product = collection.products.first -%}
+
+    {{ collection_product.url | within: collection }}
+  output: "/collections/sale-potions/products/draught-of-immortality"
+- name: form
+  page: tags/form
+  liquid: |-
+    {% form 'activate_customer_password' %}
+      <!-- form content -->
+    {% endform %}
+  output: |-
+    <form method="post" action="/account/activate" accept-charset="UTF-8"><input type="hidden" name="form_type" value="activate_customer_password" /><input type="hidden" name="utf8" value="✓" />
+      <!-- form content -->
+    </form>
+- name: form
+  page: tags/form
+  liquid: |-
+    {% form 'cart', cart %}
+      <!-- form content -->
+    {% endform %}
+  output: |-
+    <form method="post" action="/cart" id="cart_form" accept-charset="UTF-8" class="shopify-cart-form" enctype="multipart/form-data"><input type="hidden" name="form_type" value="cart" /><input type="hidden" name="utf8" value="✓" />
+      <!-- form content -->
+    </form>
+- name: form
+  page: tags/form
+  liquid: |-
+    {% form 'contact' %}
+      <!-- form content -->
+    {% endform %}
+  output: |-
+    <form method="post" action="/contact#contact_form" id="contact_form" accept-charset="UTF-8" class="contact-form"><input type="hidden" name="form_type" value="contact" /><input type="hidden" name="utf8" value="✓" />
+      <!-- form content -->
+    </form>
+- name: form
+  page: tags/form
+  liquid: |-
+    {% form 'create_customer' %}
+      <!-- form content -->
+    {% endform %}
+  output: |-
+    <form method="post" action="/account" id="create_customer" accept-charset="UTF-8" data-login-with-shop-sign-up="true"><input type="hidden" name="form_type" value="create_customer" /><input type="hidden" name="utf8" value="✓" />
+      <!-- form content -->
+    </form>
+- name: form
+  page: tags/form
+  liquid: |-
+    {% form 'customer' %}
+      <!-- form content -->
+    {% endform %}
+  output: |-
+    <form method="post" action="/contact#contact_form" id="contact_form" accept-charset="UTF-8" class="contact-form"><input type="hidden" name="form_type" value="customer" /><input type="hidden" name="utf8" value="✓" />
+      <!-- form content -->
+    </form>
+- name: form
+  page: tags/form
+  liquid: |-
+    {% form 'customer_address', customer.new_address %}
+      <!-- form content -->
+    {% endform %}
+  output: |-
+    <form method="post" action="/account/addresses" id="address_form_new" accept-charset="UTF-8"><input type="hidden" name="form_type" value="customer_address" /><input type="hidden" name="utf8" value="✓" />
+      <!-- form content -->
+    </form>
+- name: form
+  page: tags/form
+  liquid: |-
+    {% form 'customer_login' %}
+      <!-- form content -->
+    {% endform %}
+  output: |-
+    <form method="post" action="/account/login" id="customer_login" accept-charset="UTF-8" data-login-with-shop-sign-in="true"><input type="hidden" name="form_type" value="customer_login" /><input type="hidden" name="utf8" value="✓" />
+      <!-- form content -->
+    </form>
+- name: form
+  page: tags/form
+  liquid: |-
+    {% form 'guest_login' %}
+      <!-- form content -->
+    {% endform %}
+  output: |-
+    <form method="post" action="/account/login" id="customer_login_guest" accept-charset="UTF-8"><input type="hidden" name="form_type" value="guest_login" /><input type="hidden" name="utf8" value="✓" />
+      <!-- form content -->
+    <input type="hidden" name="guest" value="true" /></form>
+- name: form
+  page: tags/form
+  liquid: |-
+    {% form 'localization' %}
+      <!-- form content -->
+    {% endform %}
+  output: |-
+    <form method="post" action="/localization" id="localization_form" accept-charset="UTF-8" class="shopify-localization-form" enctype="multipart/form-data"><input type="hidden" name="form_type" value="localization" /><input type="hidden" name="utf8" value="✓" /><input type="hidden" name="_method" value="put" /><input type="hidden" name="return_to" value="/services/liquid_rendering/resource" />
+      <!-- form content -->
+    </form>
+- name: form
+  page: tags/form
+  liquid: |-
+    {% form 'new_comment', article %}
+      <!-- form content -->
+    {% endform %}
+  output: |-
+    <form method="post" action="/blogs/potion-notions/how-to-tell-if-you-have-run-out-of-invisibility-potion/comments#comment_form" id="comment_form" accept-charset="UTF-8" class="comment-form"><input type="hidden" name="form_type" value="new_comment" /><input type="hidden" name="utf8" value="✓" />
+      <!-- form content -->
+    </form>
+- name: form
+  page: tags/form
+  liquid: |-
+    {% form 'product', product %}
+      <!-- form content -->
+    {% endform %}
+  output: |-
+    <form method="post" action="/cart/add" id="product_form_6786188247105" accept-charset="UTF-8" class="shopify-product-form" enctype="multipart/form-data"><input type="hidden" name="form_type" value="product" /><input type="hidden" name="utf8" value="✓" />
+      <!-- form content -->
+    <input type="hidden" name="product-id" value="6786188247105" /></form>
+- name: form
+  page: tags/form
+  liquid: |-
+    {% form 'recover_customer_password' %}
+      <!-- form content -->
+    {% endform %}
+  output: |-
+    <form method="post" action="/account/recover" accept-charset="UTF-8"><input type="hidden" name="form_type" value="recover_customer_password" /><input type="hidden" name="utf8" value="✓" />
+      <!-- form content -->
+    </form>
+- name: form
+  page: tags/form
+  liquid: |-
+    {% form 'reset_customer_password' %}
+      <!-- form content -->
+    {% endform %}
+  output: |-
+    <form method="post" action="/account/reset" accept-charset="UTF-8"><input type="hidden" name="form_type" value="reset_customer_password" /><input type="hidden" name="utf8" value="✓" />
+      <!-- form content -->
+    </form>
+- name: form
+  page: tags/form
+  liquid: |-
+    {% form 'storefront_password' %}
+      <!-- form content -->
+    {% endform %}
+  output: |-
+    <form method="post" action="/password" id="login_form" accept-charset="UTF-8" class="storefront-password-form"><input type="hidden" name="form_type" value="storefront_password" /><input type="hidden" name="utf8" value="✓" />
+      <!-- form content -->
+    </form>
+- name: form
+  page: tags/form
+  liquid: |-
+    {% form 'customer_login', return_to: routes.root_url %}
+      <!-- form content -->
+    {% endform %}
+  output: |-
+    <form method="post" action="/account/login" id="customer_login" accept-charset="UTF-8" data-login-with-shop-sign-in="true"><input type="hidden" name="form_type" value="customer_login" /><input type="hidden" name="utf8" value="✓" /><input type="hidden" name="return_to" value="/" />
+      <!-- form content -->
+    </form>
+- name: form
+  page: tags/form
+  liquid: |-
+    {% form "product", product, id: 'custom-id', class: 'custom-class', data-example: '100' %}
+      <!-- form content -->
+    {% endform %}
+  output: |-
+    <form method="post" action="/cart/add" id="custom-id" accept-charset="UTF-8" class="custom-class" enctype="multipart/form-data" data-example="100"><input type="hidden" name="form_type" value="product" /><input type="hidden" name="utf8" value="✓" />
+      <!-- form content -->
+    <input type="hidden" name="product-id" value="6786188247105" /></form>
+- name: paginate
+  page: tags/paginate
+  liquid: |-
+    {% paginate collection.products by 5 %}
+      {% for product in collection.products -%}
+        {{ product.title }}
+      {%- endfor %}
+
+      {{- paginate | default_pagination }}
+    {% endpaginate %}
+  output: |-
+    Blue Mountain Flower
+    Charcoal
+    Crocodile tears
+    Dandelion milk
+    Draught of Immortality
+
+    <span class="page current">1</span> <span class="page"><a href="/services/liquid_rendering/resource?page=2" title="">2</a></span> <span class="page"><a href="/services/liquid_rendering/resource?page=3" title="">3</a></span> <span class="page"><a href="/services/liquid_rendering/resource?page=4" title="">4</a></span> <span class="next"><a href="/services/liquid_rendering/resource?page=2" title="">Next &raquo;</a></span>
+- name: paginate
+  page: tags/paginate
+  liquid: |-
+    {% paginate collection.products by 4 %}
+      {% for product in collection.products limit: 4 -%}
+        {{ product.title }}
+      {%- endfor %}
+    {% endpaginate -%}
+
+    <!-- Less performant method -->
+    {% for product in collection.products limit: 4 -%}
+      {{ product.title }}
+    {%- endfor -%}
+  output: |-
+    Blue Mountain Flower
+    Charcoal
+    Crocodile tears
+    Dandelion milk
+
+    <!-- Less performant method -->
+    Blue Mountain Flower
+    Charcoal
+    Crocodile tears
+    Dandelion milk
+- name: paginate
+  page: tags/paginate
+  liquid: |-
+    {% paginate collection.products by 3, window_size: 1 %}
+      {% for product in collection.products -%}
+        {{ product.title }}
+      {%- endfor %}
+
+      {{- paginate | default_pagination }}
+    {% endpaginate %}
+  output: |-
+    Blue Mountain Flower
+    Charcoal
+    Crocodile tears
+
+    <span class="page current">1</span> <span class="deco">&hellip;</span> <span class="page"><a href="/services/liquid_rendering/resource?page=7" title="">7</a></span> <span class="next"><a href="/services/liquid_rendering/resource?page=2" title="">Next &raquo;</a></span>
+- name: style
+  page: tags/style
+  liquid: |-
+    {% style %}
+      .h1 {
+        color: {{ settings.colors_accent_1 }};
+      }
+    {% endstyle %}
+  output: |-
+    <style data-shopify>
+      .h1 {
+        color: #121212;
+      }
+    </style>
