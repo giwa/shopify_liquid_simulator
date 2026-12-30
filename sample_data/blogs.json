@@ -1,0 +1,48 @@
+[
+  {
+    "id": 4001,
+    "handle": "news",
+    "title": "News",
+    "articles": [
+      {
+        "id": 4101,
+        "handle": "first-post",
+        "title": "First post",
+        "author": "Alex Sample",
+        "content": "<p>The shop is open.</p><p>Nothing in it is real.</p>",
+        "excerpt": "<p>The shop is open.</p>",
+        "tags": [
+          "Shop"
+        ],
+        "published_at": "2025-03-05T09:00:00Z",
+        "image": {
+          "src": "files/article.svg",
+          "alt": "Green banner",
+          "width": 1600,
+          "height": 800
+        },
+        "comments": [
+          {
+            "id": 4201,
+            "author": "Sam Example",
+            "email": "sam@example.com",
+            "content": "<p>Congratulations!</p>",
+            "created_at": "2025-03-06T10:00:00Z",
+            "status": "published"
+          }
+        ]
+      },
+      {
+        "id": 4102,
+        "handle": "care-guide",
+        "title": "How to care for a mug",
+        "author": "Alex Sample",
+        "content": "<p>Wash it by hand.</p>",
+        "tags": [
+          "Guides"
+        ],
+        "published_at": "2025-02-01T09:00:00Z"
+      }
+    ]
+  }
+]

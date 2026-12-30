@@ -1,0 +1,15 @@
+[
+  {
+    "id": 3001,
+    "handle": "about",
+    "title": "About us",
+    "content": "<p>This shop is made up. It exists to test themes.</p>"
+  },
+  {
+    "id": 3002,
+    "handle": "contact",
+    "title": "Contact",
+    "content": "",
+    "template_suffix": "contact"
+  }
+]

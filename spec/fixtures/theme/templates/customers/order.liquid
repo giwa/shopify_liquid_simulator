@@ -1,0 +1,3 @@
+<h1>Order {{ order.name }}</h1>
+{% for item in order.line_items %}<p class="line">{{ item.quantity }} × {{ item.title }}: {{ item.final_line_price | money }}</p>{% endfor %}
+<p class="total">{{ order.total_price | money }}</p>

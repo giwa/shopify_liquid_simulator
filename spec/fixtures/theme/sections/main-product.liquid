@@ -1,0 +1,17 @@
+{% assign variant = product.selected_or_first_available_variant %}
+<h1>{{ product.title }}</h1>
+{{ product.featured_image | image_url: width: 600 | image_tag }}
+<p id="price">{{ variant.price | money }}</p>
+<div>{{ product.description }}</div>
+{% form 'product', product, data-ajax-cart: true %}
+  <select name="id" aria-label="Variant">
+    {% for option in product.variants %}
+      <option value="{{ option.id }}"{% if option == variant %} selected{% endif %}{% unless option.available %} disabled{% endunless %}>{{ option.title }}</option>
+    {% endfor %}
+  </select>
+  <button name="add">{{ 'product.add' | t }}</button>
+{% endform %}
+<p id="message" role="status"></p>
+{% schema %}
+{ "name": "Product" }
+{% endschema %}

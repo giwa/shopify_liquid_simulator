@@ -1,0 +1,4 @@
+<h1>{{ article.title }}</h1>
+{{ article.content }}
+<p class="comments">{{ article.comments_count }} comments</p>
+{% if blog.next_article %}<a class="next" href="{{ blog.next_article.url }}">{{ blog.next_article.title }}</a>{% endif %}

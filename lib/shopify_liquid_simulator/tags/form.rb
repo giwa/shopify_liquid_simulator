@@ -58,8 +58,10 @@ module ShopifyLiquidSimulator
 
       private
 
+      # registers[:root] is the path of the page's language, such as /ja.
       def describe(type, object, context)
         action, id, css_class, extra = TYPES[type]
+        action = "#{context.registers[:root]}#{action}"
         hidden = { 'form_type' => type, 'utf8' => '✓' }
         trailing = {}
 

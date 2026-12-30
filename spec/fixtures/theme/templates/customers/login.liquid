@@ -1,0 +1,7 @@
+<h1>{{ 'customer.login' | t }}</h1>
+{% form 'customer_login' %}
+  {{ form.errors | default_errors }}
+  <input type="email" name="customer[email]" aria-label="Email">
+  <input type="password" name="customer[password]" aria-label="Password">
+  <button>{{ 'customer.login' | t }}</button>
+{% endform %}

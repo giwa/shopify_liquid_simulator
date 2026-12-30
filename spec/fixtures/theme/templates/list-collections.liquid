@@ -1,0 +1,2 @@
+<h1>Collections</h1>
+{% for collection in collections %}<a class="collection" href="{{ collection.url }}">{{ collection.title }} ({{ collection.products_count }})</a>{% endfor %}

@@ -1,0 +1,12 @@
+<p>{{ section.settings.text }}</p>
+{% form 'localization' %}
+  <select name="language_code" aria-label="Language">
+    {% for language in localization.available_languages %}
+      <option value="{{ language.iso_code }}"{% if language.iso_code == localization.language.iso_code %} selected{% endif %}>{{ language.endonym_name }}</option>
+    {% endfor %}
+  </select>
+  <button>OK</button>
+{% endform %}
+{% schema %}
+{ "name": "Footer", "tag": "footer", "settings": [{ "type": "text", "id": "text", "label": "Text", "default": "t:sections.footer.text" }] }
+{% endschema %}

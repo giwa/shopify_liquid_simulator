@@ -1,0 +1,41 @@
+[
+  {
+    "id": 2001,
+    "handle": "frontpage",
+    "title": "Featured",
+    "description": "",
+    "products": [
+      "sample-mug",
+      "sample-tee",
+      "sample-tote",
+      "sample-poster"
+    ]
+  },
+  {
+    "id": 2002,
+    "handle": "kitchen-and-desk",
+    "title": "Kitchen and desk",
+    "description": "<p>For the table and the desk.</p>",
+    "image": {
+      "src": "files/banner.svg",
+      "alt": "Collection banner",
+      "width": 1600,
+      "height": 800
+    },
+    "products": [
+      "sample-mug",
+      "sample-lamp",
+      "sample-notebook"
+    ]
+  },
+  {
+    "id": 2003,
+    "handle": "wear",
+    "title": "Wear",
+    "description": "",
+    "products": [
+      "sample-tee",
+      "sample-tote"
+    ]
+  }
+]

@@ -1,0 +1,2 @@
+<h1>{{ search.results_count }} results for {{ search.terms | escape }}</h1>
+{% for item in search.results %}<a class="result" data-type="{{ item.object_type }}" href="{{ item.url }}">{{ item.title }}</a>{% endfor %}

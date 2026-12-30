@@ -1,0 +1,14 @@
+{
+  "store_location": {
+    "springfield": {
+      "title": {
+        "type": "single_line_text_field",
+        "value": "Springfield"
+      },
+      "opening_hours": {
+        "type": "single_line_text_field",
+        "value": "9:00-18:00"
+      }
+    }
+  }
+}
