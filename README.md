@@ -159,7 +159,7 @@ This table lists every tag and filter in [Shopify's Liquid reference](https://sh
 | hmac_sha1 | filter |  | ✓ |  |
 | hmac_sha256 | filter |  | ✓ |  |
 | image_tag | filter |  | △ | `loading` is not set to `lazy` for you further down the page |
-| image_url | filter |  | ✓ |  |
+| image_url | filter |  | ✓ | Without a size it returns the plain URL, which Dawn relies on. The reference calls that an error |
 | img_tag | filter |  | ✓ |  |
 | img_url | filter |  | ✓ |  |
 | inline_asset_content | filter |  | ✓ |  |

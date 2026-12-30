@@ -15,6 +15,7 @@
 - `json` escapes `/`, `&`, `<` and `>`, as Shopify does.
 - `camelize` treats every character that isn't a letter or digit as a word break.
 - `handleize` keeps letters of every script.
+- The filters that change a color return a color, so that `.red`, `.rgb` and so on work on the result.
 
 ### Added
 

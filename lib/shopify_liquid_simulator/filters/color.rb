@@ -2,6 +2,39 @@
 
 module ShopifyLiquidSimulator
   module Filters
+    # A color setting, or the result of a filter that changes a color. Prints as CSS.
+    # https://shopify.dev/docs/api/liquid/objects/color
+    class ColorDrop < Liquid::Drop
+      def initialize(color)
+        super()
+        @text = color.to_s
+        @color = ColorFilters::Color.parse(@text)
+      end
+
+      def red = @color.red.round
+      def green = @color.green.round
+      def blue = @color.blue.round
+      def alpha = @color.alpha.to_f
+      def rgb = "#{red} #{green} #{blue}"
+      def rgba = "#{rgb} / #{alpha}"
+      def hue = @color.hsl[0].round
+      def saturation = @color.hsl[1].round
+      def lightness = @color.hsl[2].round
+      def chroma = @color.oklch[1].round(3)
+      def color_space = 'srgb'
+
+      def oklch
+        lightness, chroma, hue = @color.oklch
+        "#{(lightness * 100).round}% #{chroma.round(3)} #{hue.round}"
+      end
+
+      def oklcha = "#{oklch} / #{alpha}"
+      def to_s = @text
+      alias to_str to_s
+      def to_json(*) = JSON.generate(@text)
+      def ==(other) = other.to_s == @text
+    end
+
     module ColorFilters
       # r, g, b in 0..255 and alpha in 0..1, all possibly fractional.
       Color = Struct.new(:red, :green, :blue, :alpha) do
@@ -127,10 +160,10 @@ module ShopifyLiquidSimulator
       def color_modify(input, component, value)
         color = Color.parse(input)
         number = Liquid::Utils.to_number(value)
-        return color.with_hsl(hsl_index(component), number).to_s unless COMPONENTS.include?(component)
+        return ColorDrop.new(color.with_hsl(hsl_index(component), number)) unless COMPONENTS.include?(component)
 
         color[component] = number.clamp(0, component == 'alpha' ? 1 : 255)
-        color.to_s
+        ColorDrop.new(color)
       end
 
       def color_lighten(input, percent) = shift_hsl(input, 'lightness', percent)
@@ -141,7 +174,7 @@ module ShopifyLiquidSimulator
       def color_mix(input, other, percent)
         weight = percent / 100.0
         mixed = Color.parse(input).to_a.zip(Color.parse(other).to_a).map { |a, b| (a * weight) + (b * (1 - weight)) }
-        Color.new(*mixed).to_s
+        ColorDrop.new(Color.new(*mixed))
       end
 
       def color_brightness(input) = Color.parse(input).brightness.round(2)
@@ -168,7 +201,7 @@ module ShopifyLiquidSimulator
       def shift_hsl(input, component, amount)
         color = Color.parse(input)
         index = hsl_index(component)
-        color.with_hsl(index, color.hsl[index] + amount).to_s
+        ColorDrop.new(color.with_hsl(index, color.hsl[index] + amount))
       end
     end
   end

@@ -28,8 +28,9 @@ module ShopifyLiquidSimulator
         return if image.nil?
 
         params = params.slice(*IMAGE_PARAMS).compact
+        # The reference says this is an error, but Shopify's own theme Dawn relies on getting the unsized URL.
         unless params['crop'] == 'region' || params.key?('width') || params.key?('height')
-          raise Liquid::ArgumentError, 'image_url requires width or height'
+          note_unsupported('image_url without width or height (an error, according to the reference)')
         end
 
         too_big = %w[width height].find { |side| params[side].to_i > MAX_IMAGE_SIZE }
@@ -157,7 +158,8 @@ module ShopifyLiquidSimulator
       def build_image_url(image, alt, params)
         path, query = image_src(image).split('?', 2)
         merged = URI.decode_www_form(query.to_s).to_h.merge(params)
-        ImageUrl.new("#{path}?#{URI.encode_www_form(merged.sort)}", image: image, alt: alt, params: params)
+        url = merged.empty? ? path : "#{path}?#{URI.encode_www_form(merged.sort)}"
+        ImageUrl.new(url, image: image, alt: alt, params: params)
       end
 
       def image_dimensions(url)

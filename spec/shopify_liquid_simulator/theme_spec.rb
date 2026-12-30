@@ -205,9 +205,17 @@ RSpec.describe ShopifyLiquidSimulator do
     expect(seen.map(&:last)).to eq(['payment_button (accelerated checkout)', 'payment_terms'])
   end
 
+  # https://shopify.dev/docs/api/liquid/objects/color
+  it 'returns a color from the filters that change one' do
+    template = "{% assign dark = '#336699' | color_darken: 10 %}{{ dark }} {{ dark.red }} {{ dark.rgb }} {{ dark.alpha }}"
+    expect(render(template)).to eq('#264d73 38 38 77 115 1.0')
+  end
+
   # https://shopify.dev/docs/api/liquid/filters/image_url
-  it 'requires a size for image_url and limits it' do
-    expect(render("{{ 'files/a.jpg' | image_url }}")).to include('requires width or height')
+  it 'limits the size of image_url, and notes a missing one' do
+    seen = []
+    expect(render("{{ 'files/a.jpg' | image_url }}", {}, { unsupported: ->(*what) { seen << what } })).to end_with('/cdn/shop/files/a.jpg')
+    expect(seen.first).to eq(['filter', 'image_url without width or height (an error, according to the reference)'])
     expect(render("{{ 'files/a.jpg' | image_url: width: 5761 }}")).to include('at most 5760')
   end
 end
