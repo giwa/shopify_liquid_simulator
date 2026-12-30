@@ -1,0 +1,1 @@
+[{ "name": "theme_info", "theme_name": "Fixture" }, { "name": "Colors", "settings": [{ "type": "color", "id": "accent", "label": "Accent", "default": "#336699" }] }]

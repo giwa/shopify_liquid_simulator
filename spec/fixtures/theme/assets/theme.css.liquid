@@ -1,0 +1,5 @@
+:root { --accent: {{ settings.accent }}; --accent-dark: {{ settings.accent | color_darken: 10 }}; }
+body { font-family: sans-serif; margin: 2rem; }
+img { max-width: 100%; height: auto; }
+.products { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+button { background: var(--accent); color: #fff; }

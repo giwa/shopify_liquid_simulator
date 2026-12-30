@@ -1,0 +1,23 @@
+/* Made-up theme for the simulator's own tests. */
+{
+  "sections": {
+    "hero": {
+      "type": "hero",
+      "settings": { "heading": "Welcome to {{ shop.name }}", "image": "shopify://shop_images/banner.svg", "collection": "frontpage" },
+      "blocks": {
+        "first": { "type": "text", "settings": { "text": "First block" } },
+        "group": {
+          "type": "group",
+          "blocks": { "nested": { "type": "text", "settings": { "text": "Nested block" } } },
+          "block_order": ["nested"]
+        },
+        "off": { "type": "text", "disabled": true, "settings": { "text": "Disabled block" } },
+        "app": { "type": "shopify://apps/reviews/blocks/stars/123" }
+      },
+      "block_order": ["first", "group", "off", "app"],
+      "custom_css": ["h1 { letter-spacing: 1px; }"]
+    }, // comments and trailing commas are allowed
+    "hidden": { "type": "hero", "disabled": true },
+  },
+  "order": ["hero", "hidden"]
+}

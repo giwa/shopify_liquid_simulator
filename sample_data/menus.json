@@ -1,0 +1,58 @@
+[
+  {
+    "handle": "main-menu",
+    "title": "Main menu",
+    "links": [
+      {
+        "title": "Home",
+        "url": "/"
+      },
+      {
+        "title": "Shop",
+        "url": "/collections/all",
+        "links": [
+          {
+            "title": "Kitchen and desk",
+            "url": "/collections/kitchen-and-desk"
+          },
+          {
+            "title": "Wear",
+            "url": "/collections/wear"
+          }
+        ]
+      },
+      {
+        "title": "News",
+        "url": "/blogs/news"
+      },
+      {
+        "title": "Contact",
+        "url": "/pages/contact"
+      }
+    ]
+  },
+  {
+    "handle": "footer",
+    "title": "Footer menu",
+    "links": [
+      {
+        "title": "Search",
+        "url": "/search"
+      },
+      {
+        "title": "About us",
+        "url": "/pages/about"
+      }
+    ]
+  },
+  {
+    "handle": "customer-account-main-menu",
+    "title": "Account menu",
+    "links": [
+      {
+        "title": "Orders",
+        "url": "/account"
+      }
+    ]
+  }
+]

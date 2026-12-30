@@ -1,0 +1,30 @@
+{
+  "name": "Sample Shop",
+  "description": "A made-up shop for testing themes.",
+  "email": "shop@example.com",
+  "currency": "USD",
+  "money_format": "${{amount}}",
+  "money_with_currency_format": "${{amount}} USD",
+  "address": {
+    "company": "Sample Shop",
+    "address1": "1 Sample Street",
+    "city": "Springfield",
+    "province": "Illinois",
+    "province_code": "IL",
+    "zip": "00000",
+    "country": "United States",
+    "country_code": "US"
+  },
+  "policies": [
+    {
+      "handle": "refund-policy",
+      "title": "Refund policy",
+      "body": "<p>Made-up goods can be returned at any time.</p>"
+    },
+    {
+      "handle": "privacy-policy",
+      "title": "Privacy policy",
+      "body": "<p>Nothing is stored.</p>"
+    }
+  ]
+}

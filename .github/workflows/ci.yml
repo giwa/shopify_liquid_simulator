@@ -21,7 +21,24 @@ jobs:
         with:
           ruby-version: ${{ matrix.ruby }}
           bundler-cache: true
-      - run: bundle exec rspec
+      - run: bundle exec rspec --exclude-pattern 'spec/e2e/**/*_spec.rb'
+
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '4.0'
+          bundler-cache: true
+      - name: Shop in the fixture theme with Chrome, in a network namespace that has only localhost
+        run: |
+          cat > "$RUNNER_TEMP/offline.sh" <<'SCRIPT'
+          set -e
+          if curl -s --max-time 5 https://example.com > /dev/null; then echo 'The network is not blocked'; exit 1; fi
+          bundle exec rspec spec/e2e
+          SCRIPT
+          sudo -E unshare --net sh -c "ip link set lo up && exec setpriv --reuid=$(id -u) --regid=$(id -g) --init-groups env 'PATH=$PATH' 'HOME=$HOME' bash '$RUNNER_TEMP/offline.sh'"
 
   lint:
     runs-on: ubuntu-latest

@@ -1,6 +1,6 @@
 # Shopify Liquid Simulator
 
-Shopify Liquid Simulator adds Shopify's own Liquid tags and filters to the [liquid](https://github.com/Shopify/liquid) gem, so that you can test theme code without a Shopify store.
+Shopify Liquid Simulator adds Shopify's own Liquid tags and filters to the [liquid](https://github.com/Shopify/liquid) gem, so that you can test theme code without a Shopify store. It can also [run a whole theme on localhost](#run-a-theme-on-localhost) with mock data.
 
 ## Installation
 
@@ -48,6 +48,18 @@ Pass what isn't a Liquid variable as registers: `template.render(assigns, regist
 | `:form` | `form`. The result of a submitted form, such as `{ 'form_type' => 'contact', 'posted_successfully?' => true }` |
 | `:unsupported` | A callable that receives `(kind, name)` when something is approximated or skipped, or a translation is missing |
 
+## Run a theme on localhost
+
+```
+shopify_liquid_simulator serve path/to/theme
+```
+
+This serves the theme at `http://127.0.0.1:9292` with sample products, collections, pages and customers. It has a working cart and login, needs no connection to Shopify, and lists everything it couldn't simulate at `/__simulator__/report`.
+
+- [Run a theme on localhost](docs/local-server.md): options, how to test against it, and what is and isn't simulated
+- [Data format](docs/data-format.md): use your own mock data
+- [Use data from a real store](docs/dump.md): download a theme and its data with Shopify CLI
+
 ## Implementation status
 
 This table lists every tag and filter in [Shopify's Liquid reference](https://shopify.dev/docs/api/liquid) as of December 2026. Objects are not listed, because you pass them in as plain Ruby data.
@@ -61,12 +73,12 @@ This table lists every tag and filter in [Shopify's Liquid reference](https://sh
 | Name | Category | Liquid gem | Simulator | Note |
 | --- | --- | --- | --- | --- |
 | assign | tag | ✓ | ✓ |  |
-| block | tag |  |  | Needs a theme directory |
+| block | tag |  |  | Works in the [local server](docs/local-server.md) only |
 | break | tag | ✓ | ✓ |  |
 | capture | tag | ✓ | ✓ |  |
 | case | tag | ✓ | ✓ |  |
 | comment | tag | ✓ | ✓ |  |
-| content_for | tag |  |  | Needs a theme directory |
+| content_for | tag |  |  | Works in the [local server](docs/local-server.md) only |
 | continue | tag | ✓ | ✓ |  |
 | cycle | tag | ✓ | ✓ |  |
 | decrement | tag | ✓ | ✓ |  |
@@ -84,8 +96,8 @@ This table lists every tag and filter in [Shopify's Liquid reference](https://sh
 | partial | tag |  | △ | Renders its body. Refreshing it from JavaScript is not simulated |
 | raw | tag | ✓ | ✓ |  |
 | render | tag | ✓ | ✓ | App blocks (`{% render block %}`) are reported and left out |
-| section | tag |  |  | Needs a theme directory |
-| sections | tag |  |  | Needs a theme directory |
+| section | tag |  |  | Works in the [local server](docs/local-server.md) only |
+| sections | tag |  |  | Works in the [local server](docs/local-server.md) only |
 | style | tag |  | ✓ |  |
 | stylesheet | tag |  | △ | Same as `javascript` |
 | tablerow | tag | ✓ | ✓ |  |
@@ -253,6 +265,8 @@ bundle install
 bundle exec rspec
 bundle exec rubocop
 ```
+
+`bundle exec rspec spec/e2e` runs only the browser tests. They need Google Chrome or Chromium. To run the rest without a browser, use `bundle exec rspec --exclude-pattern 'spec/e2e/**/*_spec.rb'`.
 
 ## Contributing
 

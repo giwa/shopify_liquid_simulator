@@ -1,0 +1,10 @@
+<nav>
+  {% for link in section.settings.menu.links %}<a href="{{ link.url }}"{% if link.current %} aria-current="page"{% endif %}>{{ link.title }}</a>{% endfor %}
+  <a href="{{ routes.cart_url }}" id="cart-link">Cart (<span id="cart-count">{{ cart.item_count }}</span>)</a>
+  {% if customer %}<a href="{{ routes.account_url }}">{{ customer.first_name }}</a>{% else %}<a href="{{ routes.account_login_url }}">{{ 'customer.login' | t }}</a>{% endif %}
+</nav>
+{% javascript %}document.documentElement.dataset.header = 'ready';{% endjavascript %}
+{% stylesheet %}nav { display: flex; gap: 1rem; }{% endstylesheet %}
+{% schema %}
+{ "name": "Header", "tag": "header", "class": "site-header", "settings": [{ "type": "link_list", "id": "menu", "label": "Menu" }] }
+{% endschema %}

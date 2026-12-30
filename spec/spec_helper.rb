@@ -3,5 +3,4 @@
 require 'shopify_liquid_simulator'
 require 'liquid'
 
-# RSpec.configure do |config|
-# end
+RSpec::Matchers.define_negated_matcher :not_include, :include

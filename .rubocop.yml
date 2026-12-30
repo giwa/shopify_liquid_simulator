@@ -6,12 +6,14 @@ AllCops:
     - 'vendor/**/*'
 
 Layout/LineLength:
-  Max: 140
+  Max: 165
   Exclude:
     - 'spec/shopify_liquid_simulator/shopify_docs_spec.rb'
 
 # Liquid calls filters by name with positional arguments, so signatures follow Shopify's.
 Naming/PredicateMethod:
+  Enabled: false
+Naming/PredicatePrefix:
   Enabled: false
 
 Metrics:

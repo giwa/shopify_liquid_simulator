@@ -1,0 +1,16 @@
+<h1>Cart</h1>
+{% if cart == empty %}
+  <p id="empty">{{ 'cart.empty' | t }}</p>
+{% else %}
+  {% for item in cart.items %}
+    <div class="line" data-key="{{ item.key }}">
+      <a href="{{ item.url }}">{{ item.title }}</a>
+      <input type="number" min="0" value="{{ item.quantity }}" aria-label="Quantity" data-line="{{ forloop.index }}">
+      <span class="line-price">{{ item.final_line_price | money }}</span>
+    </div>
+  {% endfor %}
+  <p id="total">{{ cart.total_price | money }}</p>
+{% endif %}
+{% schema %}
+{ "name": "Cart" }
+{% endschema %}

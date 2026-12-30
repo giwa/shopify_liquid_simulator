@@ -1,0 +1,64 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require 'optparse'
+
+USAGE = <<~TEXT
+  Usage:
+    shopify_liquid_simulator serve THEME [options]     Serve a theme on localhost
+    shopify_liquid_simulator dump --store STORE --out DIR [options]
+                                                       Save a store's products, menus and so on as mock data
+TEXT
+
+def serve(arguments)
+  options = { port: 9292, host: '127.0.0.1', log: $stderr }
+  parser = OptionParser.new do |opts|
+    opts.banner = 'Usage: shopify_liquid_simulator serve THEME [options]'
+    opts.on('--data DIR', 'Mock data directory (default: the sample data)') { |value| options[:data] = value }
+    opts.on('--port PORT', Integer, 'Port, or 0 for a free one (default: 9292)') { |value| options[:port] = value }
+    opts.on('--host HOST', 'Address to bind (default: 127.0.0.1)') { |value| options[:host] = value }
+    opts.on('--allow-external', 'Let pages load files from other hosts') { options[:allow_external] = true }
+  end
+  parser.parse!(arguments)
+  abort parser.help unless arguments.size == 1
+
+  require 'shopify_liquid_simulator/server'
+  server = ShopifyLiquidSimulator::Server.new(theme: arguments.first, **options)
+  %w[INT TERM].each { |signal| trap(signal) { Thread.new { server.stop } } }
+  $stdout.sync = true
+  puts "Serving #{arguments.first} at #{server.url}"
+  puts "Sample data is used for: #{server.app.data.from_sample.join(', ')}" unless server.app.data.from_sample.empty?
+  puts "What is not simulated: #{server.url}/__simulator__/report"
+  server.run
+end
+
+def dump(arguments)
+  options = {}
+  parser = OptionParser.new do |opts|
+    opts.banner = 'Usage: shopify_liquid_simulator dump --store STORE --out DIR [options]'
+    opts.on('--store STORE', 'Store domain, such as example.myshopify.com') { |value| options[:store] = value }
+    opts.on('--out DIR', 'Directory to write the data to') { |value| options[:out] = value }
+    opts.on('--images', 'Also download the images') { options[:images] = true }
+  end
+  parser.parse!(arguments)
+  abort parser.help unless options[:store] && options[:out] && arguments.empty?
+
+  require 'shopify_liquid_simulator/dump'
+  begin
+    ShopifyLiquidSimulator::Dump.new(**options).run
+  rescue ShopifyLiquidSimulator::Dump::Failed => e
+    abort "Error: #{e.message}"
+  end
+end
+
+command = ARGV.shift
+begin
+  case command
+  when 'serve' then serve(ARGV)
+  when 'dump' then dump(ARGV)
+  when nil, 'help', '-h', '--help' then puts USAGE
+  else abort "Unknown command: #{command}\n#{USAGE}"
+  end
+rescue OptionParser::ParseError, ArgumentError, SystemCallError => e
+  abort "Error: #{e.message}"
+end

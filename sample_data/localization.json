@@ -1,0 +1,50 @@
+{
+  "available_languages": [
+    {
+      "iso_code": "en",
+      "name": "English",
+      "endonym_name": "English",
+      "primary": true,
+      "root_url": "/"
+    },
+    {
+      "iso_code": "ja",
+      "name": "Japanese",
+      "endonym_name": "日本語",
+      "root_url": "/ja"
+    }
+  ],
+  "available_countries": [
+    {
+      "iso_code": "US",
+      "name": "United States",
+      "currency": "USD",
+      "unit_system": "imperial",
+      "provinces": [
+        [
+          "Illinois",
+          "Illinois"
+        ],
+        [
+          "New York",
+          "New York"
+        ]
+      ]
+    },
+    {
+      "iso_code": "JP",
+      "name": "Japan",
+      "currency": "USD",
+      "provinces": [
+        [
+          "Tōkyō",
+          "Tokyo"
+        ],
+        [
+          "Ōsaka",
+          "Osaka"
+        ]
+      ]
+    }
+  ]
+}

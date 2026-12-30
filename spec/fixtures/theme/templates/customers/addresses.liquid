@@ -1,0 +1,5 @@
+{% for address in customer.addresses %}<div class="address">{{ address | format_address }}</div>{% endfor %}
+{% form 'customer_address', customer.new_address %}
+  <input name="address[address1]" aria-label="Address">
+  <button>Add</button>
+{% endform %}

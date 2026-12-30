@@ -1,0 +1,9 @@
+<h1>{{ collection.title }}</h1>
+{% paginate collection.products by 2 %}
+  <div class="products">{% for product in collection.products %}{% render 'card', product: product %}{% endfor %}</div>
+  {{ paginate | default_pagination }}
+{% endpaginate %}
+{% for filter in collection.filters %}<p class="filter" data-param="{{ filter.param_name }}">{{ filter.label }}: {% for value in filter.values %}{{ value.label }} ({{ value.count }}) {% endfor %}</p>{% endfor %}
+{% schema %}
+{ "name": "Collection" }
+{% endschema %}

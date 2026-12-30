@@ -1,0 +1,282 @@
+[
+  {
+    "id": 1001,
+    "handle": "sample-mug",
+    "title": "Sample Mug",
+    "vendor": "Sample Goods",
+    "type": "Kitchen",
+    "tags": [
+      "ceramic",
+      "new"
+    ],
+    "description": "<p>A mug that holds <strong>350 ml</strong>.</p>",
+    "created_at": "2025-03-01T09:00:00Z",
+    "published_at": "2025-03-01T09:00:00Z",
+    "options": [
+      "Color"
+    ],
+    "swatches": {
+      "Red": {
+        "color": "#c8553d"
+      },
+      "Blue": {
+        "color": "#3d6cc8"
+      }
+    },
+    "variants": [
+      {
+        "id": 100101,
+        "options": [
+          "Red"
+        ],
+        "price": 1800,
+        "compare_at_price": 2400,
+        "sku": "MUG-RED",
+        "weight": 350,
+        "image": "files/mug.svg",
+        "inventory_management": "shopify",
+        "inventory_quantity": 10
+      },
+      {
+        "id": 100102,
+        "options": [
+          "Blue"
+        ],
+        "price": 1800,
+        "sku": "MUG-BLUE",
+        "weight": 350,
+        "image": "files/mug-blue.svg",
+        "inventory_management": "shopify",
+        "inventory_quantity": 0
+      }
+    ],
+    "images": [
+      {
+        "src": "files/mug.svg",
+        "alt": "Red mug",
+        "width": 1200,
+        "height": 1200
+      },
+      {
+        "src": "files/mug-blue.svg",
+        "alt": "Blue mug",
+        "width": 1200,
+        "height": 1200
+      }
+    ],
+    "metafields": {
+      "custom": {
+        "material": {
+          "type": "single_line_text_field",
+          "value": "Stoneware"
+        },
+        "goes_with": {
+          "type": "product_reference",
+          "value": "sample-notebook"
+        }
+      }
+    }
+  },
+  {
+    "id": 1002,
+    "handle": "sample-tee",
+    "title": "Sample Tee",
+    "vendor": "Sample Wear",
+    "type": "Shirts",
+    "tags": [
+      "cotton"
+    ],
+    "description": "<p>A plain cotton T-shirt.</p>",
+    "created_at": "2025-02-01T09:00:00Z",
+    "published_at": "2025-02-01T09:00:00Z",
+    "options": [
+      "Size",
+      "Color"
+    ],
+    "variants": [
+      {
+        "id": 100201,
+        "options": [
+          "S",
+          "Green"
+        ],
+        "price": 2500,
+        "sku": "TEE-S-GREEN",
+        "weight": 180
+      },
+      {
+        "id": 100202,
+        "options": [
+          "S",
+          "Black"
+        ],
+        "price": 2500,
+        "sku": "TEE-S-BLACK",
+        "weight": 180
+      },
+      {
+        "id": 100203,
+        "options": [
+          "M",
+          "Green"
+        ],
+        "price": 2500,
+        "sku": "TEE-M-GREEN",
+        "weight": 180
+      },
+      {
+        "id": 100204,
+        "options": [
+          "M",
+          "Black"
+        ],
+        "price": 2500,
+        "sku": "TEE-M-BLACK",
+        "weight": 180
+      },
+      {
+        "id": 100205,
+        "options": [
+          "L",
+          "Green"
+        ],
+        "price": 2700,
+        "sku": "TEE-L-GREEN",
+        "weight": 180
+      },
+      {
+        "id": 100206,
+        "options": [
+          "L",
+          "Black"
+        ],
+        "price": 2700,
+        "sku": "TEE-L-BLACK",
+        "weight": 180
+      }
+    ],
+    "images": [
+      {
+        "src": "files/tee.svg",
+        "alt": "Green T-shirt",
+        "width": 1200,
+        "height": 1200
+      }
+    ]
+  },
+  {
+    "id": 1003,
+    "handle": "sample-tote",
+    "title": "Sample Tote",
+    "vendor": "Sample Wear",
+    "type": "Bags",
+    "tags": [
+      "cotton",
+      "new"
+    ],
+    "description": "<p>A canvas bag.</p>",
+    "created_at": "2025-01-10T09:00:00Z",
+    "published_at": "2025-01-10T09:00:00Z",
+    "price": 1500,
+    "images": [
+      {
+        "src": "files/tote.svg",
+        "alt": "Canvas bag",
+        "width": 1200,
+        "height": 1200
+      }
+    ]
+  },
+  {
+    "id": 1004,
+    "handle": "sample-lamp",
+    "title": "Sample Lamp",
+    "vendor": "Sample Goods",
+    "type": "Lighting",
+    "tags": [],
+    "description": "<p>A desk lamp. It is sold out, to show that state.</p>",
+    "created_at": "2024-12-01T09:00:00Z",
+    "published_at": "2024-12-01T09:00:00Z",
+    "variants": [
+      {
+        "id": 100401,
+        "price": 6400,
+        "sku": "LAMP",
+        "weight": 1200,
+        "inventory_management": "shopify",
+        "inventory_quantity": 0
+      }
+    ],
+    "images": [
+      {
+        "src": "files/lamp.svg",
+        "alt": "Desk lamp",
+        "width": 1200,
+        "height": 1200
+      }
+    ]
+  },
+  {
+    "id": 1005,
+    "handle": "sample-notebook",
+    "title": "Sample Notebook",
+    "vendor": "Sample Goods",
+    "type": "Stationery",
+    "tags": [
+      "paper"
+    ],
+    "description": "<p>96 dotted pages.</p>",
+    "created_at": "2024-11-01T09:00:00Z",
+    "published_at": "2024-11-01T09:00:00Z",
+    "price": 900,
+    "images": [
+      {
+        "src": "files/notebook.svg",
+        "alt": "Purple notebook",
+        "width": 1200,
+        "height": 1200
+      }
+    ]
+  },
+  {
+    "id": 1006,
+    "handle": "sample-poster",
+    "title": "Sample Poster",
+    "vendor": "Sample Goods",
+    "type": "Prints",
+    "tags": [
+      "paper",
+      "new"
+    ],
+    "description": "<p>An A2 print.</p>",
+    "created_at": "2024-10-01T09:00:00Z",
+    "published_at": "2024-10-01T09:00:00Z",
+    "options": [
+      "Frame"
+    ],
+    "variants": [
+      {
+        "id": 100601,
+        "options": [
+          "None"
+        ],
+        "price": 2000
+      },
+      {
+        "id": 100602,
+        "options": [
+          "Oak"
+        ],
+        "price": 5200
+      }
+    ],
+    "images": [
+      {
+        "src": "files/poster.svg",
+        "alt": "Teal poster",
+        "width": 1200,
+        "height": 1200
+      }
+    ]
+  }
+]

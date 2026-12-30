@@ -1,0 +1,1 @@
+<a class="card" href="{{ product.url }}">{{ product.featured_image | image_url: width: 300 | image_tag: loading: 'lazy' }}<span>{{ product.title }}</span> {{ product.price | money }}</a>
