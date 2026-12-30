@@ -53,7 +53,7 @@ module ShopifyLiquidSimulator
           '@context' => 'http://schema.org/', '@id' => "#{url}#product",
           'brand' => { '@type' => 'Brand', 'name' => property(product, 'vendor') },
           'category' => property(product, 'type').to_s, 'description' => strip_html(property(product, 'description')),
-          'image' => (image = image_url(product, 'width' => 1920)) && "https:#{image}",
+          'image' => image_url(product, 'width' => 1920)&.to_s&.sub(%r{\A//}, 'https://'),
           'name' => property(product, 'title'), 'url' => "#{shop_url}#{url}"
         }.compact
         return data.merge('@type' => 'Product', 'offers' => offer(url, variants.first)).sort.to_h if variants.size <= 1

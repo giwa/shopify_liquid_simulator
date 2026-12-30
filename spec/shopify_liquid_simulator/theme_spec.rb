@@ -171,6 +171,11 @@ RSpec.describe ShopifyLiquidSimulator do
       expect(render(template, {}, form: result).scan(/true(?=<)|false(?=<)/)).to eq(%w[true false])
     end
 
+    it 'always counts an address form as posted successfully' do
+      template = "{% form 'customer_address', customer.new_address %}{{ form.posted_successfully? }}{% endform %}"
+      expect(render(template)).to include('true</form>')
+    end
+
     it 'escapes attribute values' do
       expect(render("{% form 'contact', class: value %}{% endform %}",
                     'value' => '"><script>')).to include('class="&quot;&gt;&lt;script&gt;"')
@@ -192,6 +197,26 @@ RSpec.describe ShopifyLiquidSimulator do
         expect(output).to eq('P3P4All2/5/collections/all?page=3&sort_by=manual5')
       end
     end
+  end
+
+  it 'gives each paginated setting a page parameter of its own' do
+    paginate = ->(list) { "{% paginate #{list} by 1 %}{{ paginate.page_param }} {% endpaginate %}" }
+    lists = %w[settings.a settings.b section.settings.a collection.products].map(&paginate).join
+    names = %w[one two].flat_map { |id| render(lists, 'section' => { 'id' => id }).split }
+    expect(names.uniq.size).to eq(7)
+    expect(names.grep_v(/\Apage_\h{6}\z/)).to eq(%w[page page])
+  end
+
+  it 'leaves out the URL of an image that a collection lacks' do
+    expect(render('{{ collection | collection_img_url }}{{ nil | collection_img_url }}', 'collection' => { 'title' => 'All' })).to eq('')
+  end
+
+  it 'keeps the scheme of an image in structured data' do
+    images = %w[https://example.com/a.jpg //example.com/a.jpg].map do |src|
+      product = { 'handle' => 'a', 'featured_image' => { 'src' => src }, 'variants' => [{ 'id' => 1 }] }
+      JSON.parse(render('{{ product | structured_data }}', 'product' => product)[/\{.*\}/m])['image']
+    end
+    expect(images).to eq(['https://example.com/a.jpg?width=1920'] * 2)
   end
 
   it 'makes json safe inside a script element' do

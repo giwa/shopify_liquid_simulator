@@ -92,8 +92,10 @@ module ShopifyLiquidSimulator
         posted = context.registers[:form]
         posted = nil unless posted && posted['form_type'] == type
         base = { 'id' => id, 'errors' => nil, 'posted_successfully?' => false }
-        base = object_fields(object).merge(base) if type == 'customer_address'
-        base.merge(posted || {})
+        return base.merge(posted || {}) unless type == 'customer_address'
+
+        # Shopify documents that an address form always counts as posted successfully.
+        object_fields(object).merge(base, posted || {}, 'posted_successfully?' => true)
       end
 
       def object_fields(address)

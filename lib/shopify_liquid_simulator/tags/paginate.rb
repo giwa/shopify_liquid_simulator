@@ -62,11 +62,11 @@ module ShopifyLiquidSimulator
         items = context.evaluate(@array).to_a
         size = context.evaluate(@page_size).to_i.clamp(1, 250)
         keys = @array.lookups.map { |key| context.evaluate(key) }
-        page_param = keys.first == 'settings' ? "page_#{Digest::MD5.hexdigest(keys.join('.'))[0, 6]}" : 'page'
+        name = context.evaluate(@array.name)
+        page_param = page_param(context, [name, *keys])
         page = current_page(context, page_param)
         offset = (page - 1) * size
 
-        name = context.evaluate(@array.name)
         slice = items[offset, size] || []
         view = keys.empty? ? slice : PageView.new(context.find_variable(name), keys, slice)
         context.stack do
@@ -89,6 +89,14 @@ module ShopifyLiquidSimulator
         yield
       ensure
         globals[name] = original if globals
+      end
+
+      # A list from a setting gets a key of its own, so that it turns its pages independently.
+      def page_param(context, path)
+        return 'page' unless path.first(2).include?('settings')
+
+        section = context.find_variable('section', raise_on_not_found: false)
+        "page_#{Digest::MD5.hexdigest([section && section['id'], *path].join('.'))[0, 6]}"
       end
 
       def current_page(context, param)

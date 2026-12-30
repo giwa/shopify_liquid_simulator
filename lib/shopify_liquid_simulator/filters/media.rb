@@ -63,7 +63,7 @@ module ShopifyLiquidSimulator
 
       # Shopify's reference shows the unsized URL when no size is given.
       def collection_img_url(input, size = nil)
-        size ? img_url(input, size) : (image = find_image(input).first) && image_src(image)
+        size ? img_url(input, size) : (image = find_image(input)&.first) && image_src(image)
       end
 
       def asset_img_url(name, size = 'small') = sized_url(asset_url(name), size)
