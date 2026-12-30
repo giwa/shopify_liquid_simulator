@@ -65,7 +65,7 @@ module ShopifyLiquidSimulator
       return Request.nested(multipart(request)) if type.start_with?('multipart/')
 
       Request.nested(URI.decode_www_form(text.dup.force_encoding('UTF-8')))
-    rescue JSON::ParserError, ArgumentError
+    rescue JSON::ParserError, ArgumentError, WEBrick::HTTPStatus::LengthRequired # a POST without a body, as curl -X POST sends it
       {}
     end
 

@@ -329,3 +329,19 @@ RSpec.describe ShopifyLiquidSimulator::Server::App do
     end
   end
 end
+
+RSpec.describe ShopifyLiquidSimulator::Server do
+  it 'takes a POST without Content-Length as one with an empty body' do
+    server = described_class.new(theme: File.expand_path('../fixtures/theme', __dir__), port: 0).start
+    answers = %w[/__simulator__/reset /cart/clear.js /cart/add.js].map do |path|
+      TCPSocket.open('127.0.0.1', URI(server.url).port) do |socket|
+        socket.write("POST #{path} HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n")
+        socket.read
+      end
+    end
+    expect(answers.map { |answer| answer[/\AHTTP\S+ (\d+)/, 1] }).to eq(%w[200 200 422])
+    expect(answers.first).to end_with('{"reset":true}')
+  ensure
+    server&.stop
+  end
+end
