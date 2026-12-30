@@ -25,7 +25,7 @@ template.render('product' => { 'price' => 1999 }) # => "$19.99"
 
 `register_tags` also takes a `Liquid::Environment` if you don't want to change the default one.
 
-Store data comes from the variables you pass, under the names Shopify uses. For example, `money` reads `shop.money_format` and `asset_url` reads `shop.permanent_domain`. An image is a hash with `src`, `width`, `height` and `alt`.
+Store data comes from the variables you pass, under the names Shopify uses. A rendered snippet sees them too, if they have the name of a Shopify object. For example, `money` reads `shop.money_format` and `asset_url` reads `shop.permanent_domain`. An image is a hash with `src`, `width`, `height` and `alt`.
 
 ### Snippets and assets
 
@@ -46,7 +46,7 @@ Pass what isn't a Liquid variable as registers: `template.render(assigns, regist
 | `:locale` | The language code in a "Translation missing" message |
 | `:path`, `:query` | `paginate` and `form`. The path and the parameters of the current page |
 | `:form` | `form`. The result of a submitted form, such as `{ 'form_type' => 'contact', 'posted_successfully?' => true }` |
-| `:unsupported` | A callable that receives `(kind, name)` when something is approximated or a translation is missing |
+| `:unsupported` | A callable that receives `(kind, name)` when something is approximated or skipped, or a translation is missing |
 
 ## Implementation status
 
@@ -83,7 +83,7 @@ This table lists every tag and filter in [Shopify's Liquid reference](https://sh
 | paginate | tag |  | ✓ |  |
 | partial | tag |  | △ | Renders its body. Refreshing it from JavaScript is not simulated |
 | raw | tag | ✓ | ✓ |  |
-| render | tag | ✓ | ✓ |  |
+| render | tag | ✓ | ✓ | App blocks (`{% render block %}`) are reported and left out |
 | section | tag |  |  | Needs a theme directory |
 | sections | tag |  |  | Needs a theme directory |
 | style | tag |  | ✓ |  |

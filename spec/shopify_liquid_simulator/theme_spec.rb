@@ -18,6 +18,62 @@ RSpec.describe ShopifyLiquidSimulator do
     ShopifyLiquidSimulator::Render.snippet_provider = provider
   end
 
+  # https://shopify.dev/docs/api/liquid/tags/render
+  describe 'what a rendered snippet can see' do
+    def snippet(source, template, assigns = {}, registers = {})
+      with_snippets('outer' => "{% render 'inner' %}", 'inner' => source) { render(template, assigns, registers) }
+    end
+
+    it 'sees global objects, also from a snippet inside a snippet' do
+      assigns = { 'shop' => { 'name' => 'Mugs' }, 'settings' => { 'color' => 'red' }, 'cart' => { 'item_count' => 2 },
+                  'request' => { 'page_type' => 'index' }, 'customer' => { 'email' => 'a@example.com' } }
+      source = '{{ shop.name }} {{ settings.color }} {{ cart.item_count }} {{ request.page_type }} {{ customer.email }}'
+      expect(snippet(source, "{% render 'outer' %}", assigns)).to eq('Mugs red 2 index a@example.com')
+    end
+
+    it 'sees the objects of its template and section' do
+      expect(snippet('{{ product.title }} {{ section.id }}', "{% render 'inner' %}",
+                     'product' => { 'title' => 'Mug' }, 'section' => { 'id' => 'main' })).to eq('Mug main')
+    end
+
+    it 'does not see variables made with assign or capture' do
+      template = "{% assign a = 'A' %}{% capture b %}B{% endcapture %}{% render 'inner' %}"
+      expect(snippet('[{{ a }}{{ b }}]', template)).to eq('[]')
+    end
+
+    it 'does not see an assigned variable that has the name of a global object' do
+      expect(snippet('{{ product.title }}', "{% assign product = other %}{% render 'inner' %}",
+                     'product' => { 'title' => 'Mug' }, 'other' => { 'title' => 'Hat' })).to eq('Mug')
+    end
+
+    it 'does not see other values passed to the template' do
+      expect(snippet('[{{ note }}]', "{% render 'inner' %}", 'note' => 'x')).to eq('[]')
+    end
+
+    it 'sees the current page of a paginated global object' do
+      template = "{% paginate collection.products by 1 %}{% render 'inner' %}{% endpaginate %}"
+      expect(snippet('{{ collection.products | join }}', template, { 'collection' => { 'products' => %w[a b] } }, query: { 'page' => '2' }))
+        .to eq('b')
+    end
+
+    it 'formats money with the shop\'s format' do
+      shop = { 'shop' => { 'money_format' => '¥{{amount_no_decimals}}' } }
+      source = '{{ 80000 | money_without_currency }} {{ 80000 | money }}'
+      expect(render(source, shop)).to eq('800 ¥800')
+      expect(snippet(source, "{% render 'inner' %}", shop)).to eq('800 ¥800')
+    end
+  end
+
+  # https://shopify.dev/docs/storefronts/themes/architecture/sections/section-schema#render-app-blocks
+  it 'reports an app block instead of rendering it' do
+    skipped = []
+    section = { 'section' => { 'blocks' => [{ 'type' => 'shopify://apps/reviews/blocks/stars/1' }, { 'type' => 'text' }] } }
+    template = "{% for block in section.blocks %}{% if block.type == 'text' %}text{% else %}{% render block %}{% endif %}{% endfor %}"
+    expect(render(template, section, { unsupported: ->(kind, name) { skipped << [kind, name] } }))
+      .to eq('<!-- app block shopify://apps/reviews/blocks/stars/1 is not simulated -->text')
+    expect(skipped).to eq([['app block', 'shopify://apps/reviews/blocks/stars/1']])
+  end
+
   # https://shopify.dev/docs/storefronts/themes/architecture/locales/storefront-locale-files
   describe 'translate' do
     translations = {

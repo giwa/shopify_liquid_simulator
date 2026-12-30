@@ -80,6 +80,7 @@ module ShopifyLiquidSimulator
 
       # Snippets see global objects but not local variables, so a paginated global is swapped for the duration.
       def with_global(context, name, view)
+        SharedObjects.offer(context)
         globals = context.static_environments.find { |environment| environment.key?(name) }
         return yield unless globals
 
