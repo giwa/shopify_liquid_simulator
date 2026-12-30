@@ -1,14 +1,18 @@
+# frozen_string_literal: true
+
 Gem::Specification.new do |s|
   s.name        = 'shopify_liquid_simulator'
-  s.version     = '0.1.2'
+  s.version     = '0.1.3'
   s.summary     = 'Shopify Liquid simulator'
   s.description = 'Simulate Shopify Liquid for testing purposes'
   s.authors     = ['Ken Takagiwa']
   s.email       = 'ugw.gi.world@gmail.com'
-  s.files       = Dir['lib/**/*']
-  s.homepage    = 'https://rubygems.org/gems/shopify_liquid_simulator'
+  s.files       = Dir['lib/**/*', 'README.md', 'CHANGELOG.md']
+  s.homepage    = 'https://github.com/giwa/shopify_liquid_simulator'
   s.license     = 'MIT'
-  s.add_dependency 'activesupport', '~> 7.2.1'
-  s.add_dependency 'liquid', '~> 5.0'
-  s.add_development_dependency 'rspec', '~> 3.0'
+  s.metadata    = { 'rubygems_mfa_required' => 'true' }
+  s.required_ruby_version = '>= 3.1'
+  # liquid requires base64 without declaring it, and Ruby 3.4 stopped shipping it as a default gem.
+  s.add_dependency 'base64', '~> 0.2'
+  s.add_dependency 'liquid', '~> 5.14'
 end

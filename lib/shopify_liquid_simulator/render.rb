@@ -1,5 +1,69 @@
+# frozen_string_literal: true
+
 module ShopifyLiquidSimulator
-  class Render < Liquid::Tag
+  # Shopify's objects are visible inside a rendered snippet, but variables made
+  # with assign or capture are not. Liquid hides everything passed to
+  # Template#render from snippets, so the ones named after a Shopify object are
+  # offered again, as a live view.
+  class SharedObjects
+    # The global objects of https://shopify.dev/docs/api/liquid/objects, and
+    # those a template, section or block makes available.
+    NAMES = %w[
+      additional_checkout_buttons all_country_option_tags all_products article articles block blog blogs canonical_url
+      cart checkout closest collection collections content_for_additional_checkout_buttons content_for_header content_for_index
+      content_for_layout country_option_tags current_page current_tags customer gift_card handle images linklists localization
+      metaobject metaobjects order page page_description page_image page_title pages policy powered_by_link predictive_search
+      product recommendations request robots routes scripts search section settings shop template theme
+    ].to_set.freeze
+
+    def self.offer(context)
+      return if context.static_environments.any?(self)
+
+      environments = context.environments.reject(&:empty?)
+      return if environments.empty?
+
+      context.instance_variable_set(:@static_environments, [*context.static_environments, new(environments)].freeze)
+    end
+
+    def initialize(environments)
+      @environments = environments
+    end
+
+    def key?(name) = NAMES.include?(name) && !owner(name).nil?
+    def [](name) = (owner(name)[name] if key?(name))
+
+    def []=(name, value)
+      owner(name)[name] = value
+    end
+
+    private
+
+    def owner(name) = @environments.find { |environment| environment.key?(name) }
+  end
+
+  # Feeds snippets from Render.snippet_provider to Liquid's own render and
+  # include tags, unless the host configured a file system of its own.
+  module ProvidedSnippets
+    module FileSystem
+      def self.read_template_file(name)
+        Render.snippet_provider.call(name) ||
+          raise(Liquid::FileSystemError, "Could not find asset snippets/#{name}.liquid")
+      end
+    end
+
+    def render_to_output_buffer(context, output)
+      context.registers[:file_system] = FileSystem if context.registers[:file_system].instance_of?(Liquid::BlankFileSystem)
+      super
+    end
+  end
+
+  class Render < Liquid::Render
+    include ProvidedSnippets
+
+    # {% render block %}: a variable that holds an app block, instead of the name of a snippet.
+    # https://shopify.dev/docs/storefronts/themes/architecture/sections/section-schema#render-app-blocks
+    APP_BLOCK = /\A\s*(#{Liquid::VariableSegment}+)\s*\z/o
+
     class << self
       attr_writer :snippet_provider
 
@@ -10,115 +74,43 @@ module ShopifyLiquidSimulator
       private
 
       def default_snippet_provider(name)
-        snippet_path = File.join('snippets', "#{name}.liquid")
-        File.read(snippet_path)
+        File.read(File.join('snippets', "#{name}.liquid"))
       rescue Errno::ENOENT
         nil
       end
     end
 
-    SYNTAX = /(#{Liquid::QuotedFragment}+)(\s+(?:with|for)\s+(#{Liquid::QuotedFragment}+))?(\s+as\s+(#{Liquid::QuotedFragment}+))?/o
-
-    def initialize(tag_name, markup, tokens)
+    def initialize(tag_name, markup, options)
+      if markup =~ APP_BLOCK
+        @app_block = Liquid::VariableLookup.parse(::Regexp.last_match(1))
+        @attributes = {}
+      end
       super
-      parse_markup(markup)
-      @params = extract_params(markup)
     end
 
-    def render(context)
-      snippet_name = resolve_snippet_name(context)
-      snippet = fetch_snippet(snippet_name)
+    def parse_with_selected_parser(markup)
+      super unless @app_block
+    end
 
-      temp_context = create_isolated_context(context)
-      variable = resolve_variable(context)
+    def render_to_output_buffer(context, output)
+      return skip_app_block(context, output) if @app_block
 
-      if @for_loop
-        render_for_loop(snippet, variable, temp_context)
-      else
-        render_with_variable(snippet, variable, temp_context)
-      end
+      SharedObjects.offer(context)
+      super
     end
 
     private
 
-    def parse_markup(markup)
-      unless markup =~ SYNTAX
-        raise Liquid::SyntaxError,
-              "Syntax Error in 'render' - Valid syntax: render 'snippet' [with object|for array] [as alias]"
-      end
-
-      @snippet_name = ::Regexp.last_match(1)
-      @variable_name = ::Regexp.last_match(3)
-      @alias = ::Regexp.last_match(5)
-      @for_loop = ::Regexp.last_match(2) =~ /\s+for\s+/
+    # The code of an app block is in the app, not in the theme.
+    def skip_app_block(context, output)
+      block = context.evaluate(@app_block)
+      type = block['type'] if block.is_a?(Hash) || block.is_a?(Liquid::Drop)
+      ShopifyLiquidSimulator.unsupported(context, 'app block', (type || @app_block.name).to_s)
+      output << "<!-- app block #{HTML.escape(type || @app_block.name)} is not simulated -->"
     end
+  end
 
-    def extract_params(markup)
-      params = {}
-      markup.scan(Liquid::TagAttributes) { |key, value| params[key] = value }
-      params
-    end
-
-    def resolve_snippet_name(context)
-      snippet_name = context[@snippet_name] || @snippet_name
-      snippet_name.gsub(/['"]/, '')
-    end
-
-    def fetch_snippet(snippet_name)
-      snippet = self.class.snippet_provider.call(snippet_name)
-      raise Liquid::SyntaxError, "Unknown snippet '#{snippet_name}'" unless snippet
-
-      snippet
-    end
-
-    def resolve_variable(context)
-      @variable_name ? context[@variable_name] : nil
-    end
-
-    def render_for_loop(snippet, array, context)
-      return unless array.respond_to?(:each)
-
-      array.each_with_index.map do |item, index|
-        item_context = create_item_context(context, item, index, array.size)
-        Liquid::Template.parse(snippet).render(item_context)
-      end.join
-    end
-
-    def create_item_context(context, item, index, array_size)
-      item_context = context.new_isolated_subcontext
-      item_context[@alias || 'item'] = item
-
-      item_context['forloop'] = {
-        'first' => index.zero?,
-        'index' => index + 1,
-        'index0' => index,
-        'last' => index == array_size - 1,
-        'length' => array_size,
-        'rindex' => array_size - index,
-        'rindex0' => array_size - index - 1
-      }
-
-      @params.each do |key, value|
-        item_context[key] = context[value] || context.evaluate(value) || value
-      end
-
-      item_context
-    end
-
-    def render_with_variable(snippet, variable, context)
-      context[@alias || 'object'] = variable if @variable_name
-
-      @params.each do |key, value|
-        context[key] = context[value] || context.evaluate(value) || value
-      end
-
-      Liquid::Template.parse(snippet).render(context)
-    end
-
-    def create_isolated_context(context)
-      new_context = context.new_isolated_subcontext
-      @params.each { |key, value| new_context[key] = context[value] || context.evaluate(value) || value }
-      new_context
-    end
+  class Include < Liquid::Include
+    include ProvidedSnippets
   end
 end
