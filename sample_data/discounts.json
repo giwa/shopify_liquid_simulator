@@ -1,0 +1,15 @@
+[
+  {
+    "code": "WELCOME10",
+    "value_type": "percentage",
+    "value": 10
+  },
+  {
+    "code": "MUG2",
+    "value_type": "fixed_amount",
+    "value": 200,
+    "products": [
+      "sample-mug"
+    ]
+  }
+]

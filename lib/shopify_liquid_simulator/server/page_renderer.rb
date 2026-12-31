@@ -336,17 +336,16 @@ module ShopifyLiquidSimulator
       def globals(title, objects)
         catalog = @catalog
         request = catalog.request
-        list = ->(all, &find) { Lookup.new(all, &find) }
         lazy = {
           'shop' => -> { catalog.shop }, 'cart' => -> { catalog.cart }, 'customer' => -> { catalog.customer },
           'localization' => -> { catalog.localization }, 'settings' => -> { @settings.theme_settings },
-          'all_products' => -> { list.call(-> { catalog.products }) { |handle| catalog.product(handle) } },
-          'collections' => -> { list.call(-> { catalog.collections }) { |handle| catalog.collection(handle) } },
-          'pages' => -> { list.call(-> { catalog.pages }) { |handle| catalog.page(handle) } },
-          'blogs' => -> { list.call(-> { catalog.blogs }) { |handle| catalog.blog(handle) } },
-          'articles' => -> { list.call(-> { catalog.articles }) { |handle| catalog.article(handle) } },
-          'linklists' => -> { list.call(-> { catalog.data['menus'].map { |menu| catalog.linklist(menu['handle']) } }) { |h| catalog.linklist(h) } },
-          'images' => -> { list.call { |name| catalog.image(name) if catalog.data['images'].key?(name) } },
+          'all_products' => -> { Lookup.new(-> { catalog.products }) { |handle| catalog.product(handle) } },
+          'collections' => -> { Lookup.new(-> { catalog.collections }) { |handle| catalog.collection(handle) } },
+          'pages' => -> { Lookup.new(-> { catalog.pages }) { |handle| catalog.page(handle) } },
+          'blogs' => -> { Lookup.new(-> { catalog.blogs }) { |handle| catalog.blog(handle) } },
+          'articles' => -> { Lookup.new(-> { catalog.articles }) { |handle| catalog.article(handle) } },
+          'linklists' => -> { Lookup.new(-> { catalog.data['menus'].map { |menu| catalog.linklist(menu['handle']) } }) { |h| catalog.linklist(h) } },
+          'images' => -> { Lookup.new { |name| catalog.image(name) if catalog.data['images'].key?(name) } },
           'metaobjects' => -> { catalog.metaobjects }, 'routes' => -> { routes }, 'closest' => -> { page_closest },
           'content_for_header' => -> { header }, 'content_for_index' => -> { index_sections },
           'country_option_tags' => -> { country_options }, 'all_country_option_tags' => -> { country_options }

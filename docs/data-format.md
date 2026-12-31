@@ -24,6 +24,7 @@ Pass your own directory with `--data`. A file that your directory lacks is taken
 | `menus.json` | List of menus. A link has `title`, `url` and, for a submenu, `links` |
 | `customers.json` | List of customers with `email`, `password`, `addresses` and `orders` |
 | `gift_cards.json` | List of gift cards with `id`, `code`, `balance` and `initial_value` |
+| `discounts.json` | List of [discounts](#discounts) on the cart |
 | `localization.json` | `available_languages` and `available_countries`. A language with the `root_url` `/ja` is served under `/ja` |
 | `images.json` | `alt`, `width` and `height` by file name, for images chosen in theme settings |
 | `metaobjects.json` | Fields by type and handle: `{ "author": { "ed": { "name": { "type": "single_line_text_field", "value": "Ed" } } } }` |
@@ -74,6 +75,54 @@ With variants:
 - A variant's `image` is the `src` of one of the product's images.
 - `weight` is in grams.
 - `available` follows from the stock unless you set it. The cart refuses more than the stock when `inventory_management` is `shopify` and `inventory_policy` is `deny`.
+
+### Selling plans
+
+A product with subscriptions or pre-orders has `selling_plan_groups`:
+
+```json
+[
+  {
+    "handle": "coffee",
+    "title": "Coffee",
+    "price": 2000,
+    "requires_selling_plan": false,
+    "selling_plan_groups": [
+      {
+        "name": "Subscribe and save",
+        "selling_plans": [
+          {
+            "id": 9001,
+            "name": "Every month, 10% off",
+            "options": [{ "name": "Delivery every", "value": "Month" }],
+            "price_adjustments": [{ "value_type": "percentage", "value": 10 }]
+          }
+        ]
+      }
+    ]
+  }
+]
+```
+
+- The `value_type` of a price adjustment is `percentage`, `fixed_amount` (cents off) or `price` (the new price in cents). The first adjustment sets the price in the cart.
+- `description`, `recurring_deliveries` (`true` unless you set it) and `checkout_charge` are optional. A pre-order that takes 20% now has `"checkout_charge": { "value_type": "percentage", "value": 20 }`.
+- Every variant is sold with every plan of its product. To limit a variant, list its plans: `"selling_plan_allocations": [{ "selling_plan_id": 9001 }]`, or `[]` for none.
+- The prices of a plan and the `options` of a group are computed.
+
+### Discounts
+
+```json
+[
+  { "code": "WELCOME10", "value_type": "percentage", "value": 10 },
+  { "title": "Mug sale", "value_type": "fixed_amount", "value": 200, "products": ["mug"] }
+]
+```
+
+- With a `code`, a discount applies once the theme sends the code to `/cart/update.js`. With only a `title`, it applies to every cart.
+- With `products`, a list of handles, it is a discount on those lines. Without, it is a discount on the whole cart.
+- A `fixed_amount` is in cents. It is taken off once and split over the lines in proportion to their prices.
+
+The sample data has the codes `WELCOME10` and `MUG2`, and no automatic discounts. To have no discounts at all, write a `discounts.json` that contains `[]`.
 
 ### Metafields
 

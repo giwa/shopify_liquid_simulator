@@ -55,11 +55,17 @@ Pass what isn't a Liquid variable as registers: `template.render(assigns, regist
 shopify_liquid_simulator serve path/to/theme
 ```
 
-This serves the theme at `http://127.0.0.1:9292` with sample products, collections, pages and customers. It has a working cart and login, needs no connection to Shopify, and lists everything it couldn't simulate at `/__simulator__/report`.
+This serves the theme at `http://127.0.0.1:9292` with sample products, collections, pages and customers. It has a working cart, with subscriptions and discounts, and a login. It needs no connection to Shopify, and lists everything it couldn't simulate at `/__simulator__/report`.
 
 - [Run a theme on localhost](docs/local-server.md): options, how to test against it, and what is and isn't simulated
 - [Data format](docs/data-format.md): use your own mock data
 - [Use data from a real store](docs/dump.md): download a theme and its data with Shopify CLI
+
+The cart computes selling plans and discounts from the mock data, but it doesn't reproduce these parts of Shopify:
+
+- Who and what a discount is for (minimum amounts, customers, dates, usage limits), and which discounts combine. All that you declare apply together.
+- Shipping and "buy X get Y" discounts, and discounts on orders.
+- Prepaid plans with more than one delivery per order, and the orders after the first.
 
 ## Implementation status
 

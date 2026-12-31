@@ -38,7 +38,7 @@ The dump overwrites files of the same name in the output directory. It can hold 
 
 Shop name, email, currency, country and policies, published languages, active products with variants, images and metafields, collections, pages, blogs, articles, menus, images from Files, and metaobjects.
 
-These are never requested: customers, orders and blog comments. The sample customers and orders are used instead.
+These are never requested: customers, orders and blog comments. The sample customers and orders are used instead. Discounts aren't saved either, so the sample discount codes work until you write a [`discounts.json`](data-format.md#discounts).
 
 These are not saved: videos and 3D models, more than 20 media or 30 metafields per product, more than 10 metafields per variant, translations of products and pages, countries other than the shop's own, market prices, and selling plans. The command prints a warning for each product that has more media or metafields than were saved.
 

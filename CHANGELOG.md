@@ -22,4 +22,5 @@
 - Tags: `form`, `paginate`, `style`, `layout`, `partial`, `schema`, `javascript`, `stylesheet`, and `include` with the snippet provider.
 - Filters: `handle`, money, color, URL, image and media, font, HTML, translation, metafield, cart and tag filters. See the table in the README.
 - `shopify_liquid_simulator serve` runs a theme directory on localhost with mock data, a cart and a customer login. See [docs/local-server.md](docs/local-server.md).
+- The local server's cart keeps selling plans, and computes automatic discounts and discount codes from the mock data. See [docs/data-format.md](docs/data-format.md#selling-plans).
 - `shopify_liquid_simulator dump` saves a store's products, menus and other public content as mock data, through Shopify CLI. See [docs/dump.md](docs/dump.md).

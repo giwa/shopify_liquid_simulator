@@ -96,7 +96,7 @@ RSpec.describe ShopifyLiquidSimulator::Dump do
     app = ShopifyLiquidSimulator::Server::App.new(theme: File.expand_path('../fixtures/theme', __dir__), data: @out)
     page = app.call(verb: 'GET', path: '/products/cap', host: 'shop.test')
     expect([page.status, page.body]).to match([200, include('<html lang="ja">', '¥1,200', 'src="//shop.test/cdn/shop/files/hat red.jpg')])
-    expect(app.data.from_sample).to eq(%w[customers gift_cards])
+    expect(app.data.from_sample).to eq(%w[customers gift_cards discounts])
   end
 
   it 'never asks for customers, orders or comments, and never changes anything' do

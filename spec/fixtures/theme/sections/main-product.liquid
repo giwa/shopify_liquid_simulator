@@ -9,6 +9,14 @@
       <option value="{{ option.id }}"{% if option == variant %} selected{% endif %}{% unless option.available %} disabled{% endunless %}>{{ option.title }}</option>
     {% endfor %}
   </select>
+  {% if product.selling_plan_groups.size > 0 %}
+    <select name="selling_plan" aria-label="Purchase option">
+      <option value="">One-time purchase</option>
+      {% for allocation in variant.selling_plan_allocations %}
+        <option value="{{ allocation.selling_plan.id }}"{% if allocation.selling_plan.selected %} selected{% endif %}>{{ allocation.selling_plan.name }}: {{ allocation.price | money }}</option>
+      {% endfor %}
+    </select>
+  {% endif %}
   <button name="add">{{ 'product.add' | t }}</button>
 {% endform %}
 <p id="message" role="status"></p>
