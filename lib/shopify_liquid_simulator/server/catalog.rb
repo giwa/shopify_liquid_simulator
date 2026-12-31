@@ -7,6 +7,8 @@ module ShopifyLiquidSimulator
     class Catalog
       CURRENCY_SYMBOLS = { 'USD' => '$', 'JPY' => '¥', 'EUR' => '€', 'GBP' => '£' }.freeze
 
+      WITHOUT_SUBUNITS = %w[BIF CLP DJF GNF JPY KMF KRW PYG RWF UGX VND VUV XAF XOF XPF].freeze
+
       HANDLES = Object.new.extend(Filters::StringFilters)
 
       attr_reader :data, :request
@@ -63,6 +65,19 @@ module ShopifyLiquidSimulator
 
         names = product.options_with_values.map { |option| option.values.find { |value| wanted.include?(value['id'].to_s) }&.name }
         product.variants.find { |variant| variant.options == names }
+      end
+
+      # ?selling_plan= selects a plan of the page's product.
+      def selected_selling_plan(product)
+        return unless product == page_object('product')
+
+        product.selling_plan_groups.flat_map(&:selling_plans).find { |plan| plan['id'].to_s == @request.query['selling_plan'] }
+      end
+
+      # Whole units in a currency without subunits. Shopify's documented examples round discounts down.
+      def round_down(amount)
+        step = WITHOUT_SUBUNITS.include?(@data['shop']['currency']) ? 100 : 1
+        (amount / step).floor * step
       end
 
       # /collections/all exists in every store.

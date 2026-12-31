@@ -25,12 +25,12 @@ document.addEventListener('submit', async (event) => {
 });
 
 document.addEventListener('change', async (event) => {
-  if (!event.target.dataset.line) return;
-  const result = await post('cart/change.js', {
-    line: Number(event.target.dataset.line),
-    quantity: Number(event.target.value),
-    sections: ['main-cart'],
-  });
+  const { line, planLine, quantity } = event.target.dataset;
+  if (!line && !planLine) return;
+  const change = planLine
+    ? { line: Number(planLine), quantity: Number(quantity), selling_plan: event.target.value }
+    : { line: Number(line), quantity: Number(event.target.value) };
+  const result = await post('cart/change.js', { ...change, sections: ['main-cart'] });
   if (result.ok) replaceSection('main-cart', result.body.sections['main-cart']);
   await updateCount();
 });

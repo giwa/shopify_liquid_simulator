@@ -90,6 +90,28 @@ RSpec.describe 'a theme in a browser', :e2e do
     expect(page.at_css('.line input').value).to eq('3')
   end
 
+  it 'adds a product with a selling plan, changes the plan and removes it' do
+    choose = lambda do |selector, value|
+      page.execute("const select = document.querySelector('#{selector}'); select.value = '#{value}'; " \
+                   "select.dispatchEvent(new Event('change', { bubbles: true }))")
+    end
+    visit('/products/sample-notebook')
+    choose.call('[name=selling_plan]', 800_101)
+    click('button[name=add]')
+    eventually('Added Sample Notebook') { text('#message') }
+
+    follow('#cart-link', to: '.plan', shows: 'Every month, 10% off')
+    expect(text('#total')).to eq('$8.10')
+
+    choose.call('[data-plan-line]', 800_102)
+    eventually('Every 3 months, $0.50 off') { text('.plan') }
+    expect(text('#total')).to eq('$8.50')
+
+    choose.call('[data-plan-line]', '')
+    eventually('$9.00') { text('#total') }
+    expect(text('.plan')).to be_nil
+  end
+
   it 'logs a customer in and shows the account page' do
     visit('/account')
     expect(page.current_url).to end_with('/account/login')

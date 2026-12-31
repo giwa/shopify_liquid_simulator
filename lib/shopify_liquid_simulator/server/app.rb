@@ -307,19 +307,19 @@ module ShopifyLiquidSimulator
           quantity = (item['quantity'] || 1).to_i
           raise Cart::Error.new(422, 'Cart Error', 'Quantity must be greater than 0') unless quantity.positive?
 
-          @report.add('cart', 'selling_plan', request.path) unless item['selling_plan'].to_s.empty?
-          request.session.cart.add(catalog, item['id'], quantity, properties(item['properties']) || {})
+          request.session.cart.add(catalog, item['id'], quantity, properties(item['properties']) || {}, item['selling_plan'])
         end
         return Response.redirect(return_path(params) || catalog.url('/cart')) unless request.json?
 
-        added = lines.map { |line| JSON.parse(LineItem.new(line, catalog).to_json) }
+        added = lines.map { |line| JSON.parse(catalog.cart.items.find { |item| item.key == line['key'] }.to_json) }
         cart_response(request, params['items'].is_a?(Array) ? { 'items' => added } : added.first, params)
       end
 
       def change_cart(request, catalog)
         params = input(request)
         request.session.cart.change(catalog, id: params['id'], position: params['line']&.to_i, quantity: params['quantity']&.to_i,
-                                             properties: properties(params['properties']))
+                                             properties: properties(params['properties']),
+                                             plan: (params['selling_plan'].to_s if params.key?('selling_plan')))
         cart_result(request, catalog, params)
       end
 
@@ -340,7 +340,7 @@ module ShopifyLiquidSimulator
         cart.note = params['note'] if params.key?('note')
         cart.attributes.merge!(params['attributes']) if params['attributes'].is_a?(Hash)
         cart.attributes.reject! { |_, value| value.to_s.empty? }
-        @report.add('cart', 'discount codes', request.path) if params.key?('discount')
+        cart.discount_codes = params['discount'].to_s.split(',').map(&:strip).reject(&:empty?).uniq(&:downcase) if params.key?('discount')
         cart
       end
 

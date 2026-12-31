@@ -54,7 +54,7 @@ Nothing is left out silently. Everything below is printed once in the terminal a
 | `data` | A setting that points to a product, collection or page that the data lacks |
 | `translation`, `template`, `asset`, `image`, `font`, `Shopify file` | A missing text or file |
 | `route` | A URL that doesn't exist, or that the server doesn't simulate |
-| `cart`, `filter parameter` | A cart feature or collection filter that is not simulated |
+| `filter parameter` | A collection filter that is not simulated |
 
 The browser is told not to contact any other host, with a `Content-Security-Policy` header. Third-party scripts therefore don't run, and each one is in the report. A script that depends on them can fail in the browser console.
 
@@ -63,12 +63,16 @@ The browser is told not to contact any other host, with a `Content-Security-Poli
 - Layouts, JSON and Liquid templates, alternate templates with `?view=`, sections, section groups, theme blocks, static blocks, snippets, assets, bundled `{% javascript %}` and `{% stylesheet %}`, theme settings, and languages under their own path.
 - Pages: home, product, collection (also by tag, vendor and type), collection list, cart, page, blog, article, search, policies, gift card, password, 404, and the classic account pages.
 - Ajax: `/cart.js`, `/cart/add.js`, `/cart/change.js`, `/cart/update.js`, `/cart/clear.js` with bundled sections, `/products/<handle>.js`, `/search/suggest`, `/recommendations/products`, and section rendering with `?sections=` and `?section_id=`.
+- Selling plans: on the product, with `?selling_plan=`, and on cart lines through `/cart/add`, `/cart/add.js` and `/cart/change.js`.
+- Discounts on the cart: automatic ones, and codes sent as `discount` to `/cart/update.js`. They come from [`discounts.json`](data-format.md#discounts).
 - Sorting, and filters for availability, price and product options.
 - Forms: login, registration, addresses, contact, newsletter, comments and language.
 
 ## What is not
 
-- Checkout, payment buttons, discounts, selling plans, shipping rates, taxes and B2B.
+- Checkout, payment buttons, shipping rates, taxes and B2B.
+- The rules of discounts: minimum amounts, customers, dates, usage limits, one-time purchases only, and which discounts combine. Every automatic discount and every known code applies to all purchases, one after the other. Shipping and "buy X get Y" discounts, `/discount/<code>` links and discounts on orders are missing too.
+- Prepaid selling plans, whose price covers more than one delivery, and what happens after the first order of a plan.
 - Apps: app blocks, app embeds and app proxies.
 - New customer accounts, which Shopify hosts. For a theme without `templates/customers`, the account pages say that the template is missing. The login still works through `/__simulator__/login`.
 - Shopify's fonts, analytics, consent banner and Shop Pay.

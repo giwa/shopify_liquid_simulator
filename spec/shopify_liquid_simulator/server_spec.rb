@@ -150,6 +150,128 @@ RSpec.describe ShopifyLiquidSimulator::Server::App do
     end
   end
 
+  describe 'selling plans' do
+    let(:notebook) { json('GET', '/products/sample-notebook.js')['variants'].first['id'] }
+    let(:monthly) { 800_101 }
+    let(:quarterly) { 800_102 }
+
+    def plans(cart) = cart['items'].map { |item| [item.dig('selling_plan_allocation', 'selling_plan', 'id'), item['quantity']] }
+    def error(description) = { 'status' => 422, 'message' => 'Cart Error', 'description' => description }
+
+    it 'are on the product and its variants, as in the documented JSON' do
+      product = json('GET', '/products/sample-notebook.js')
+      expect(product).to include('requires_selling_plan' => false, 'selling_plan_groups' => [include(
+        'id' => 8001, 'name' => 'Subscribe and save', 'options' => [{ 'name' => 'Delivery every', 'position' => 1, 'values' => ['Month', '3 months'] }]
+      )])
+      expect(product['variants'].first['selling_plan_allocations'])
+        .to match([include('price' => 810, 'compare_at_price' => 900, 'per_delivery_price' => 810, 'selling_plan_id' => monthly, 'selling_plan_group_id' => 8001),
+                   include('price' => 850, 'selling_plan_id' => quarterly)])
+    end
+
+    it 'are selected by the URL' do
+      expect(get("/products/sample-notebook?selling_plan=#{quarterly}").body).to include(%(<option value="#{quarterly}" selected>))
+    end
+
+    it 'stay on the line, and set its price and URL' do
+      line = json('POST', '/cart/add.js', { 'id' => notebook, 'quantity' => 2, 'selling_plan' => monthly })
+      expect(line).to include('price' => 810, 'original_price' => 810, 'final_price' => 810, 'line_price' => 1620, 'total_discount' => 0,
+                              'url' => "/products/sample-notebook?selling_plan=#{monthly}&variant=#{notebook}")
+      expect(line['selling_plan_allocation']).to eq(
+        'price_adjustments' => [{ 'position' => 1, 'price' => 810 }], 'price' => 810, 'compare_at_price' => 900, 'per_delivery_price' => 810,
+        'selling_plan' => { 'id' => monthly, 'name' => 'Every month, 10% off', 'description' => nil, 'recurring_deliveries' => true,
+                            'options' => [{ 'name' => 'Delivery every', 'position' => 1, 'value' => 'Month' }],
+                            'price_adjustments' => [{ 'order_count' => nil, 'position' => 1, 'value_type' => 'percentage', 'value' => 10 }] }
+      )
+      expect(json('GET', '/cart.js')).to include('total_price' => 1620, 'original_total_price' => 1620, 'items_subtotal_price' => 1620)
+    end
+
+    it 'separate the lines of a variant' do
+      [nil, monthly, quarterly, monthly.to_s, ''].each { |plan| request('POST', '/cart/add.js', { 'id' => notebook, 'selling_plan' => plan }) }
+      cart = json('GET', '/cart.js')
+      expect(plans(cart)).to eq([[quarterly, 1], [monthly, 2], [nil, 2]])
+      expect(plans(json('POST', '/cart/update.js', { 'updates' => { cart['items'][1]['key'] => 5 } }))).to eq([[quarterly, 1], [monthly, 5], [nil, 2]])
+      expect(cart['items'].last).not_to have_key('selling_plan_allocation')
+    end
+
+    it 'are added by a form, shown on the cart page, changed and removed' do
+      expect(request('POST', '/cart/add', { 'id' => notebook.to_s, 'selling_plan' => monthly.to_s }).headers['Location']).to eq('/cart')
+      expect(get('/cart').body).to include('<span class="plan">Every month, 10% off</span>', '<p id="total">$8.10</p>')
+      changed = json('POST', '/cart/change.js', { 'line' => 1, 'quantity' => 2, 'selling_plan' => quarterly, 'sections' => 'main-cart' })
+      expect([plans(changed), changed['total_price']]).to eq([[[quarterly, 2]], 1700])
+      expect(changed['sections']['main-cart']).to include('<span class="plan">Every 3 months, $0.50 off</span>', '<p id="total">$17.00</p>')
+      expect(plans(json('POST', '/cart/change.js', { 'line' => 1, 'selling_plan' => nil }))).to eq([[nil, 1]])
+      expect(get('/cart').body).to include('<p id="total">$9.00</p>').and not_include('class="plan"')
+    end
+
+    it 'change only with line, and stay when something else changes' do
+      key = json('POST', '/cart/add.js', { 'id' => notebook, 'selling_plan' => monthly })['key']
+      expect(plans(json('POST', '/cart/change.js', { 'id' => key, 'quantity' => 3, 'selling_plan' => quarterly }))).to eq([[monthly, 3]])
+      expect(plans(json('POST', '/cart/change.js', { 'line' => 1, 'properties' => { 'Name' => 'Al' } }))).to eq([[monthly, 3]])
+    end
+
+    it 'merge a line into its equal' do
+      request('POST', '/cart/add.js', { 'items' => [{ 'id' => notebook, 'quantity' => 2 }, { 'id' => notebook, 'selling_plan' => monthly }] })
+      expect(plans(json('POST', '/cart/change.js', { 'line' => 1, 'quantity' => 1, 'selling_plan' => '' }))).to eq([[nil, 3]])
+    end
+
+    it 'are refused if the variant is not sold with them, and leave the cart alone' do
+      refused = error('Cannot apply selling plan to variant')
+      expect(json('POST', '/cart/add.js', { 'id' => notebook, 'selling_plan' => 1 })).to eq(refused)
+      expect(json('POST', '/cart/add.js', { 'id' => 100_101, 'selling_plan' => monthly })).to eq(refused)
+      request('POST', '/cart/add.js', { 'id' => notebook })
+      expect(json('POST', '/cart/change.js', { 'line' => 1, 'quantity' => 4, 'selling_plan' => 1 })).to eq(refused)
+      expect(plans(json('GET', '/cart.js'))).to eq([[nil, 1]])
+    end
+  end
+
+  describe 'discounts' do
+    let(:red) { 100_101 }
+
+    def add(*ids) = request('POST', '/cart/add.js', { 'items' => ids.map { |id| { 'id' => id } } })
+    def discount(codes) = json('POST', '/cart/update.js', { 'discount' => codes })
+
+    # The parts of every total must add up, whatever the discounts are.
+    def expect_consistent(cart)
+      items = cart['items']
+      sum = ->(name) { items.sum { |item| item[name] } }
+      items.each do |item|
+        expect(item['line_level_discount_allocations'].sum { |allocation| allocation['amount'] }).to eq(item['line_level_total_discount'])
+        expect(item['original_line_price'] - item['line_level_total_discount']).to eq(item['final_line_price'])
+        expect(item['original_line_price'] - item['total_discount']).to eq(item['line_price'])
+        expect(item['discounts'].sum { |entry| entry['amount'] }).to eq(item['total_discount'])
+      end
+      expect(cart.values_at('original_total_price', 'items_subtotal_price', 'total_price', 'total_discount'))
+        .to eq([sum['original_line_price'], sum['final_line_price'], sum['line_price'], sum['total_discount']])
+      expect(cart['cart_level_discount_applications'].sum { |entry| entry['total_allocated_amount'] }).to eq(cart['items_subtotal_price'] - cart['total_price'])
+    end
+
+    it 'apply to a line or to the cart by code, until the code is gone' do
+      add(red, 100_201)
+      cart = discount('mug2, WELCOME10,nonsense')
+      expect_consistent(cart)
+      expect(cart).to include('original_total_price' => 4300, 'items_subtotal_price' => 4100, 'total_discount' => 610, 'total_price' => 3690)
+      expect(cart['discount_codes']).to eq([{ 'code' => 'mug2', 'applicable' => true }, { 'code' => 'WELCOME10', 'applicable' => true },
+                                            { 'code' => 'nonsense', 'applicable' => false }])
+      expect(cart['cart_level_discount_applications'])
+        .to match([include('type' => 'discount_code', 'title' => 'WELCOME10', 'value' => '10.0', 'value_type' => 'percentage', 'target_selection' => 'all',
+                           'total_allocated_amount' => 410)])
+      expect(cart['items'].last).to include('original_price' => 1800, 'final_price' => 1600, 'final_line_price' => 1600, 'line_level_total_discount' => 200)
+      expect(cart['items'].last['line_level_discount_allocations'])
+        .to match([include('amount' => 200, 'discount_application' => include('title' => 'MUG2', 'value' => '2.0', 'target_selection' => 'entitled'))])
+      expect(get('/cart').body).to include('MUG2 -$2.00', 'WELCOME10 -$4.10', '<p id="total">$36.90</p>')
+      expect(json('POST', '/cart/update.js', { 'note' => 'x' })['total_price']).to eq(3690)
+      expect(discount('')).to include('total_price' => 4300, 'total_discount' => 0, 'discount_codes' => [], 'cart_level_discount_applications' => [])
+    end
+
+    it 'come off the price with a selling plan, also in the answer to add' do
+      discount('WELCOME10')
+      line = json('POST', '/cart/add.js', { 'id' => json('GET', '/products/sample-notebook.js')['variants'].first['id'], 'selling_plan' => 800_101 })
+      expect(line).to include('original_price' => 810, 'final_price' => 810, 'line_price' => 729, 'total_discount' => 81,
+                              'discounts' => [{ 'amount' => 81, 'title' => 'WELCOME10' }])
+      expect(json('GET', '/cart.js')['total_price']).to eq(729)
+    end
+  end
+
   describe 'products' do
     # https://shopify.dev/docs/api/ajax/reference/product
     it 'serves a product as JSON' do
@@ -312,6 +434,93 @@ RSpec.describe ShopifyLiquidSimulator::Server::App do
             'sections/list.liquid' => "{% assign product = all_products['sample-tote'] %}{% content_for 'blocks', closest.product: product %}",
             'blocks/title.liquid' => '{{ block.settings.text }}{% schema %}{ "tag": null, "settings": [{ "type": "text", "id": "text" }] }{% endschema %}')
       expect(get('/').body).to include('Sample Tote!')
+    end
+  end
+
+  describe 'plans and discounts in a data directory' do
+    subject(:app) { described_class.new(theme: @root, data: @data) }
+
+    around do |example|
+      Dir.mktmpdir do |root|
+        @root = root
+        @data = File.join(root, 'data')
+        FileUtils.mkdir_p([@data, *%w[layout templates].map { |name| File.join(root, name) }])
+        File.write(File.join(root, 'layout/theme.liquid'), '{{ content_for_layout }}')
+        example.run
+      end
+    end
+
+    def write(name, data) = File.write(File.join(@data, "#{name}.json"), JSON.generate(data))
+    def cart_template(text) = File.write(File.join(@root, 'templates/cart.liquid'), text)
+
+    it 'gives Liquid the numbers of the JSON, for automatic discounts' do
+      write('products', [{ 'handle' => 'hat', 'title' => 'Hat', 'price' => 999, 'id' => 1, 'variants' => [{ 'id' => 11, 'price' => 999 }] },
+                         { 'handle' => 'cap', 'title' => 'Cap', 'price' => 500, 'id' => 2, 'variants' => [{ 'id' => 21, 'price' => 500 }] }])
+      write('discounts', [{ 'title' => 'Cart sale', 'value_type' => 'fixed_amount', 'value' => 100 },
+                          { 'title' => 'Hat sale', 'value_type' => 'percentage', 'value' => 12.5, 'products' => ['hat'] }])
+      cart_template(<<~LIQUID.delete("\n"))
+        {% for i in cart.items %}{{ i.original_price }} {{ i.final_price }} {{ i.original_line_price }} {{ i.final_line_price }} {{ i.line_price }}
+         {{ i.total_discount }} {{ i.line_level_total_discount }} [{{ i.message }}]
+        {% for a in i.discount_allocations %} {{ a.discount_application.title }}:{{ a.discount_application.type }}={{ a.amount }}{% endfor %}
+        {% for a in i.line_level_discount_allocations %} line={{ a.amount }}{% endfor %};{% endfor %}
+        {{ cart.original_total_price }} {{ cart.items_subtotal_price }} {{ cart.total_price }} {{ cart.total_discount }}
+         {{ cart.discount_applications | map: 'title' | join: '+' }}
+         {{ cart.cart_level_discount_applications | map: 'total_allocated_amount' | join }} {{ cart.discounts | map: 'savings' | join: '/' }}
+      LIQUID
+      request('POST', '/cart/add.js', { 'items' => [{ 'id' => 11, 'quantity' => 3 }, { 'id' => 21 }] })
+      # 12.5% of 2997 is 374.625. The 100 is split 500:2623.
+      expect(get('/cart').body).to eq('500 500 500 500 484 16 0 [Cart sale] Cart sale:automatic=16;' \
+                                      '999 874 2997 2623 2539 458 374 [2 discounts applied] Hat sale:automatic=374 Cart sale:automatic=84 line=374;' \
+                                      '3497 3123 3023 474 Hat sale+Cart sale 100 -374/-100')
+      cart = json('GET', '/cart.js')
+      expect(cart['items'].map { |item| item.values_at('final_price', 'final_line_price', 'line_price', 'total_discount', 'line_level_total_discount') })
+        .to eq([[500, 500, 484, 16, 0], [874, 2623, 2539, 458, 374]])
+      expect(cart.values_at('original_total_price', 'items_subtotal_price', 'total_price', 'total_discount')).to eq([3497, 3123, 3023, 474])
+    end
+
+    it 'keeps whole yen, and never goes below zero' do
+      write('shop', { 'name' => 'S', 'currency' => 'JPY', 'money_format' => '¥{{amount_no_decimals}}' })
+      write('products', [{ 'handle' => 'hat', 'title' => 'Hat', 'variants' => [{ 'id' => 11, 'price' => 99_900 }] }])
+      write('discounts', [{ 'title' => 'Sale', 'value_type' => 'percentage', 'value' => 15 },
+                          { 'code' => 'ALL', 'value_type' => 'fixed_amount', 'value' => 9_900_000 }])
+      request('POST', '/cart/add.js', { 'id' => 11 })
+      expect(json('GET', '/cart.js')).to include('total_discount' => 14_900, 'total_price' => 85_000)
+      expect(json('POST', '/cart/update.js', { 'discount' => 'ALL' })).to include('total_price' => 0, 'total_discount' => 99_900)
+    end
+
+    it 'limits plans to variants, requires them and charges a part at checkout' do
+      plan = { 'id' => 5, 'name' => 'Pre-order', 'recurring_deliveries' => false, 'checkout_charge' => { 'value_type' => 'percentage', 'value' => 20 } }
+      write('products', [{ 'handle' => 'hat', 'title' => 'Hat', 'options' => ['Size'], 'requires_selling_plan' => true,
+                           'selling_plan_groups' => [{ 'name' => 'Pre-order', 'selling_plans' => [plan] }],
+                           'variants' => [{ 'id' => 11, 'options' => ['S'], 'price' => 1000 },
+                                          { 'id' => 12, 'options' => ['M'], 'price' => 1000, 'selling_plan_allocations' => [] }] }])
+      cart_template('{% assign a = cart.items.first.selling_plan_allocation %}{{ a.price }} {{ a.price_adjustments.size }} {{ a.checkout_charge_amount }} ' \
+                    '{{ a.remaining_balance_charge_amount }} {{ cart.checkout_charge_amount }}')
+      expect(json('POST', '/cart/add.js', { 'id' => 11 })['description']).to eq('Variant can only be purchased with a selling plan')
+      expect(json('POST', '/cart/add.js', { 'id' => 12, 'selling_plan' => 5 })['description']).to eq('Cannot apply selling plan to variant')
+      request('POST', '/cart/add.js', { 'id' => 11, 'quantity' => 2, 'selling_plan' => 5 })
+      expect(get('/cart').body).to eq('1000 0 200 800 400')
+      expect(request('POST', '/cart/change.js', { 'line' => 1, 'quantity' => 1, 'selling_plan' => '' }).status).to eq(422)
+      expect(json('POST', '/cart/change.js', { 'line' => 1, 'quantity' => 0, 'selling_plan' => '' })['items']).to eq([])
+    end
+
+    it 'says what is wrong with a plan or a discount' do
+      product = lambda do |fields|
+        plan = { 'id' => 1, 'name' => 'P' }.merge(fields)
+        [{ 'handle' => 'hat', 'title' => 'Hat', 'price' => 1, 'selling_plan_groups' => [{ 'name' => 'G', 'selling_plans' => [plan] }] }]
+      end
+      [['discounts', [{ 'value_type' => 'percentage', 'value' => 1 }], /item 1 needs a title or a code/],
+       ['discounts', [{ 'code' => 'A', 'value_type' => 'percent', 'value' => 1 }], /item 1 needs a value_type: percentage or fixed_amount/],
+       ['discounts', [{ 'code' => 'A', 'value_type' => 'percentage', 'value' => 101 }], /needs a value from 0 to 100/],
+       ['discounts', [{ 'code' => 'A', 'value_type' => 'fixed_amount', 'value' => 1.5 }], /needs a value in cents/],
+       ['discounts', [{ 'code' => 'A', 'value_type' => 'percentage', 'value' => 1, 'products' => 'hat' }], /needs its products as a list/],
+       ['products', product.call('price_adjustments' => [{ 'value_type' => 'x' }]), /hat \(P\) needs a value_type/],
+       ['products', product.call({}).map { |hat| hat.merge('variants' => [{ 'price' => 1, 'selling_plan_allocations' => [{ 'selling_plan_id' => 2 }] }]) },
+        /hat \(Default Title\) has no selling plan 2/]].each do |name, data, message|
+        FileUtils.rm_f(Dir[File.join(@data, '*.json')])
+        write(name, data)
+        expect { ShopifyLiquidSimulator::Server::StoreData.new(@data) }.to raise_error(ShopifyLiquidSimulator::Server::StoreData::Invalid, message)
+      end
     end
   end
 

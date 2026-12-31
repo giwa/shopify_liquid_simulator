@@ -6,8 +6,23 @@
     <div class="line" data-key="{{ item.key }}">
       <a href="{{ item.url }}">{{ item.title }}</a>
       <input type="number" min="0" value="{{ item.quantity }}" aria-label="Quantity" data-line="{{ forloop.index }}">
+      {% if item.variant.selling_plan_allocations.size > 0 %}
+        <select aria-label="Purchase option" data-plan-line="{{ forloop.index }}" data-quantity="{{ item.quantity }}">
+          <option value="">One-time purchase</option>
+          {% for allocation in item.variant.selling_plan_allocations %}
+            <option value="{{ allocation.selling_plan.id }}"{% if allocation.selling_plan == item.selling_plan_allocation.selling_plan %} selected{% endif %}>{{ allocation.selling_plan.name }}</option>
+          {% endfor %}
+        </select>
+      {% endif %}
+      {% if item.selling_plan_allocation %}<span class="plan">{{ item.selling_plan_allocation.selling_plan.name }}</span>{% endif %}
+      {% for allocation in item.line_level_discount_allocations %}
+        <span class="line-discount">{{ allocation.discount_application.title }} -{{ allocation.amount | money }}</span>
+      {% endfor %}
       <span class="line-price">{{ item.final_line_price | money }}</span>
     </div>
+  {% endfor %}
+  {% for application in cart.cart_level_discount_applications %}
+    <p class="cart-discount">{{ application.title }} -{{ application.total_allocated_amount | money }}</p>
   {% endfor %}
   <p id="total">{{ cart.total_price | money }}</p>
 {% endif %}

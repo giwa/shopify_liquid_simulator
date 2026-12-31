@@ -173,8 +173,7 @@ module ShopifyLiquidSimulator
         'taxable' => true, 'inventory_quantity' => 0, 'inventory_management' => nil, 'inventory_policy' => 'deny', 'incoming' => false,
         'next_incoming_date' => nil, 'unit_price' => nil, 'unit_price_measurement' => nil, 'store_availabilities' => [],
         'quantity_rule' => { 'min' => 1, 'max' => nil, 'increment' => 1 }.freeze, 'quantity_price_breaks' => [],
-        'quantity_price_breaks_configured?' => false, 'requires_selling_plan' => false, 'selling_plan_allocations' => [],
-        'selected_selling_plan_allocation' => nil
+        'quantity_price_breaks_configured?' => false, 'requires_selling_plan' => false
       }.freeze
 
       attr_reader :product
@@ -199,11 +198,24 @@ module ShopifyLiquidSimulator
       alias featured_image image
       alias featured_media image
 
+      # The plans that the variant is sold with: all of the product's, unless its data lists some.
+      def selling_plan_allocations
+        @selling_plan_allocations ||= begin
+          offered = @data['selling_plan_allocations']&.map { |allocation| allocation['selling_plan_id'] }
+          plans = @product.selling_plan_groups.flat_map(&:selling_plans)
+          plans.select { |plan| offered.nil? || offered.include?(plan['id']) }.map { |plan| SellingPlanAllocation.new(plan, self, @catalog) }
+        end
+      end
+
+      def selling_plan_allocation(id) = selling_plan_allocations.find { |allocation| allocation.selling_plan['id'].to_s == id.to_s }
+      def selected_selling_plan_allocation = @product.selected_selling_plan&.then { |plan| selling_plan_allocation(plan['id']) }
+
       private
 
       def as_json
         simple = @product.has_only_default_variant
-        @data.slice('id', 'title', 'sku', 'requires_shipping', 'taxable', 'available', 'options', 'price', 'weight', 'compare_at_price',
+        @data.merge('selling_plan_allocations' => selling_plan_allocations)
+             .slice('id', 'title', 'sku', 'requires_shipping', 'taxable', 'available', 'options', 'price', 'weight', 'compare_at_price',
                     'inventory_management', 'barcode', 'requires_selling_plan', 'selling_plan_allocations', 'quantity_rule')
              .merge('option1' => option1, 'option2' => option2, 'option3' => option3, 'featured_image' => image && JSON.parse(image.to_json),
                     'name' => simple ? @product.title : "#{@product.title} - #{@data['title']}", 'public_title' => (@data['title'] unless simple))
@@ -214,9 +226,7 @@ module ShopifyLiquidSimulator
       DEFAULTS = {
         'vendor' => '', 'type' => '', 'description' => '', 'tags' => [], 'template_suffix' => nil, 'category' => nil,
         'published_at' => '2024-01-01T00:00:00Z', 'created_at' => '2024-01-01T00:00:00Z', 'gift_card?' => false,
-        'quantity_price_breaks_configured?' => false, 'requires_selling_plan' => false, 'selling_plan_groups' => [],
-        'selected_selling_plan' => nil, 'selected_selling_plan_allocation' => nil,
-        'selected_or_first_available_selling_plan_allocation' => nil
+        'quantity_price_breaks_configured?' => false, 'requires_selling_plan' => false
       }.freeze
 
       def initialize(data, catalog) = super('product', data, catalog)
@@ -248,6 +258,13 @@ module ShopifyLiquidSimulator
       def selected_or_first_available_variant = selected_variant || first_available_variant || variants.first
       def collections = @catalog.collections.select { |collection| collection.include?(handle) }
       def swatches = @data['swatches'] || {}
+      def selling_plan_groups = @selling_plan_groups ||= (@data['selling_plan_groups'] || []).map { |group| SellingPlanGroup.new(group, self, @catalog) }
+      def selected_selling_plan = @catalog.selected_selling_plan(self)
+      def selected_selling_plan_allocation = selected_variant&.selected_selling_plan_allocation
+
+      def selected_or_first_available_selling_plan_allocation
+        selected_selling_plan_allocation || (first_available_variant || variants.first).selling_plan_allocations.first
+      end
 
       # The body of /products/<handle>.js. In Liquid, `product | json` differs in options, url and content.
       def ajax_json = as_json.except('content').merge('options' => options_with_values.map { |o| JSON.parse(o.to_json) }, 'url' => url)
@@ -263,8 +280,104 @@ module ShopifyLiquidSimulator
         names.to_h { |name| [name, self[name]] }.merge(
           'variants' => variants, 'images' => images.map { |image| @catalog.file_url(image['src']) },
           'featured_image' => featured_image && @catalog.file_url(featured_image['src']), 'media' => media,
-          'requires_selling_plan' => false, 'selling_plan_groups' => []
+          'requires_selling_plan' => @data['requires_selling_plan'], 'selling_plan_groups' => selling_plan_groups
         )
+      end
+    end
+
+    class SellingPlanGroup < Resource
+      DEFAULTS = { 'app_id' => nil }.freeze
+
+      def initialize(data, product, catalog)
+        super('selling_plan_group', data, catalog)
+        @product = product
+      end
+
+      def selling_plans = @selling_plans ||= @data['selling_plans'].map { |plan| SellingPlan.new(plan, @data['id'], @product, @catalog) }
+      def selling_plan_selected = selling_plans.any?(&:selected)
+
+      def options
+        chosen = selling_plans.find(&:selected)&.[]('options') || []
+        selling_plans.flat_map { |plan| plan['options'] }.group_by { |option| option['name'] }.each_with_index.map do |(name, options), index|
+          { 'name' => name, 'position' => index + 1, 'values' => options.map { |option| option['value'] }.uniq,
+            'selected_value' => chosen.find { |option| option['name'] == name }&.fetch('value') }
+        end
+      end
+
+      private
+
+      def as_json
+        @data.slice('id', 'name', 'app_id').merge('options' => options.map { |option| option.except('selected_value') }, 'selling_plans' => selling_plans)
+      end
+    end
+
+    class SellingPlan < Resource
+      DEFAULTS = { 'description' => nil, 'recurring_deliveries' => true,
+                   'checkout_charge' => { 'value_type' => 'percentage', 'value' => 100 }.freeze }.freeze
+
+      attr_reader :group_id
+
+      def initialize(data, group_id, product, catalog)
+        super('selling_plan', data, catalog)
+        @group_id = group_id
+        @product = product
+      end
+
+      def selected = @product.selected_selling_plan == self
+
+      private
+
+      def as_json = @data.slice('id', 'name', 'description', 'options', 'recurring_deliveries', 'price_adjustments')
+    end
+
+    # What a variant costs with a plan. The first adjustment is the price of the first order.
+    class SellingPlanAllocation < Resource
+      attr_reader :selling_plan
+
+      def initialize(plan, variant, catalog)
+        super('selling_plan_allocation', {}, catalog)
+        @selling_plan = plan
+        @variant = variant
+      end
+
+      def selling_plan_group_id = @selling_plan.group_id
+      def compare_at_price = @variant.price
+      def price = price_adjustments.first&.fetch('price') || compare_at_price
+      # shortcut: one delivery per order, because Liquid has no property for the number; add one to the data for prepaid plans
+      alias per_delivery_price price
+      def unit_price = @variant['unit_price'] && (@variant['unit_price'] * Rational(price, [compare_at_price, 1].max)).round
+      def remaining_balance_charge_amount = price - checkout_charge_amount
+
+      def price_adjustments
+        @selling_plan['price_adjustments'].map { |adjustment| { 'position' => adjustment['position'], 'price' => adjusted(adjustment) } }
+      end
+
+      def checkout_charge_amount
+        charge = @selling_plan['checkout_charge']
+        charge['value_type'] == 'price' ? [charge['value'], price].min : @catalog.round_down(price * Rational(charge['value'].to_s) / 100)
+      end
+
+      # A cart's JSON holds the whole plan, and a product's only its id.
+      def cart_json = as_json.except('selling_plan_id', 'selling_plan_group_id').merge('selling_plan' => @selling_plan)
+
+      protected
+
+      def identity = ['selling_plan_allocation', @variant['id'], @selling_plan['id']]
+
+      private
+
+      def adjusted(adjustment)
+        value = adjustment['value']
+        case adjustment['value_type']
+        when 'percentage' then compare_at_price - @catalog.round_down(compare_at_price * Rational(value.to_s) / 100)
+        when 'fixed_amount' then [compare_at_price - value, 0].max
+        else value
+        end
+      end
+
+      def as_json
+        { 'price_adjustments' => price_adjustments, 'price' => price, 'compare_at_price' => compare_at_price, 'per_delivery_price' => per_delivery_price,
+          'selling_plan_id' => @selling_plan['id'], 'selling_plan_group_id' => selling_plan_group_id }
       end
     end
 
@@ -418,14 +531,14 @@ module ShopifyLiquidSimulator
       DEFAULTS = {
         'discount_allocations' => [], 'line_level_discount_allocations' => [], 'line_level_total_discount' => 0, 'total_discount' => 0,
         'discounts' => [], 'tax_lines' => [], 'fulfillment' => nil, 'fulfillment_service' => 'manual', 'successfully_fulfilled_quantity' => 0,
-        'unit_price' => nil, 'unit_price_measurement' => nil, 'selling_plan_allocation' => nil, 'item_components' => [], 'message' => nil,
+        'unit_price' => nil, 'unit_price_measurement' => nil, 'item_components' => [], 'message' => nil,
         'instructions' => { 'can_remove' => true, 'can_update_quantity' => true }.freeze, 'parent_relationship' => nil,
         'error_message' => nil, 'properties' => {}
       }.freeze
 
       attr_reader :variant
 
-      # line has variant_id, quantity and properties. An order's line may also hold a title and a price of its own.
+      # line has variant_id, quantity, properties and the id of its selling_plan. An order's line may also hold a title and a price of its own.
       def initialize(line, catalog)
         super('line_item', line, catalog)
         @variant = catalog.variant(line['variant_id'])
@@ -436,7 +549,8 @@ module ShopifyLiquidSimulator
       def product_id = product && product['id']
       def quantity = @data['quantity'] || 1
       def title = @data['title'] || (product.has_only_default_variant ? product.title : "#{product.title} - #{@variant['title']}")
-      def price = @data['price'] || @variant.price
+      def selling_plan_allocation = @data['selling_plan_allocation'] || plan_allocation
+      def price = @data['price'] || (plan_allocation || @variant).price
       alias original_price price
       alias final_price price
       def line_price = price * quantity
@@ -448,7 +562,7 @@ module ShopifyLiquidSimulator
       def taxable = @variant ? @variant['taxable'] : true
       def requires_shipping = @variant ? @variant['requires_shipping'] : true
       def gift_card = product ? product['gift_card?'] : false
-      def url = @variant&.url
+      def url = @data['selling_plan'] ? @variant&.url&.sub('?', "?selling_plan=#{@data['selling_plan']}&") : @variant&.url
       def url_to_remove = url_for("/cart/change?id=#{key}&quantity=0")
       def image = @variant && (@variant.image || product.featured_image)
       def options_with_values = @variant ? @variant.options_with_values : []
@@ -456,20 +570,25 @@ module ShopifyLiquidSimulator
 
       private
 
+      def plan_allocation = @data['selling_plan'] && @variant&.selling_plan_allocation(@data['selling_plan'])
+      def per_item(amount) = quantity.zero? ? amount : (amount.to_f / quantity).round
+
       def as_json
         {
           'id' => id, 'properties' => @data['properties'], 'quantity' => quantity, 'variant_id' => @data['variant_id'], 'key' => key,
-          'title' => title, 'price' => price, 'original_price' => price, 'presentment_price' => price / 100.0, 'discounted_price' => price,
-          'line_price' => line_price, 'original_line_price' => line_price, 'total_discount' => 0, 'discounts' => [], 'sku' => sku,
+          'title' => title, 'price' => price, 'original_price' => price, 'presentment_price' => price / 100.0,
+          'discounted_price' => per_item(line_price),
+          'line_price' => line_price, 'original_line_price' => original_line_price, 'total_discount' => self['total_discount'],
+          'discounts' => self['discounts'].map { |discount| discount.slice('amount', 'title') }, 'sku' => sku,
           'grams' => grams, 'vendor' => vendor, 'taxable' => taxable, 'product_id' => product_id,
-          'product_has_only_default_variant' => product.has_only_default_variant, 'gift_card' => gift_card, 'final_price' => price,
-          'final_line_price' => line_price, 'url' => url, 'featured_image' => featured_image,
+          'product_has_only_default_variant' => product.has_only_default_variant, 'gift_card' => gift_card, 'final_price' => final_price,
+          'final_line_price' => final_line_price, 'url' => url, 'featured_image' => featured_image,
           'image' => image && @catalog.file_url(image['src']), 'handle' => product.handle, 'requires_shipping' => requires_shipping,
           'product_type' => product['type'], 'product_title' => product.title, 'product_description' => product['description'],
           'variant_title' => (@variant['title'] unless product.has_only_default_variant), 'variant_options' => @variant.options,
-          'options_with_values' => options_with_values, 'line_level_discount_allocations' => [], 'line_level_total_discount' => 0,
-          'quantity_rule' => @variant['quantity_rule'], 'has_components' => false
-        }
+          'options_with_values' => options_with_values, 'line_level_discount_allocations' => self['line_level_discount_allocations'],
+          'line_level_total_discount' => self['line_level_total_discount'], 'quantity_rule' => @variant['quantity_rule'], 'has_components' => false
+        }.merge(plan_allocation ? { 'selling_plan_allocation' => plan_allocation.cart_json } : {})
       end
 
       def featured_image
@@ -482,23 +601,139 @@ module ShopifyLiquidSimulator
       def identity = ['line_item', key]
     end
 
+    # A line of the cart, with the discounts that DiscountApplication#apply gives it.
+    # line_price and total_discount count all of them, as in the Ajax API's example. final_price counts those of the line itself.
+    class CartLine < LineItem
+      def discount_allocations = @discount_allocations ||= []
+      def line_level_discount_allocations = discount_allocations.reject { |allocation| allocation.discount_application.cart_level? }
+      def discounts = discount_allocations.map { |allocation| allocation.discount_application.discount(allocation.amount) }
+      def total_discount = discount_allocations.sum(&:amount)
+      def line_level_total_discount = line_level_discount_allocations.sum(&:amount)
+      def original_line_price = price * quantity
+      def line_price = original_line_price - total_discount
+      def final_line_price = original_line_price - line_level_total_discount
+      def final_price = line_level_total_discount.zero? ? price : per_item(final_line_price)
+
+      def message
+        titles = discount_allocations.map { |allocation| allocation.discount_application['title'] }
+        titles.size > 1 ? "#{titles.size} discounts applied" : titles.first
+      end
+    end
+
+    class DiscountAllocation < Resource
+      attr_reader :discount_application, :amount
+
+      def initialize(application, amount, catalog)
+        super('discount_allocation', {}, catalog)
+        @discount_application = application
+        @amount = amount
+      end
+
+      protected
+
+      def identity = [@discount_application, @amount]
+
+      private
+
+      def as_json = { 'amount' => @amount, 'discount_application' => @discount_application }
+    end
+
+    # An entry of discounts.json. With products it applies to their lines, and without to the whole cart.
+    class DiscountApplication < Resource
+      attr_reader :total_allocated_amount
+
+      def initialize(data, catalog)
+        super('discount_application', { 'type' => data['code'] ? 'discount_code' : 'automatic', 'title' => data['code'] || data['title'],
+                                        'value_type' => data['value_type'], 'value' => data['value'], 'target_type' => 'line_item',
+                                        'target_selection' => data['products'] ? 'entitled' : 'all' }, catalog)
+        @handles = data['products']
+        @total_allocated_amount = 0
+      end
+
+      def cart_level? = @handles.nil?
+
+      # Takes the discount off what earlier discounts have left of the lines.
+      def apply(items)
+        return allocate(items) if cart_level?
+
+        items = items.select { |item| @handles.include?(item.product.handle) }
+        percentage? ? items.each { |item| allocate([item]) } : allocate(items)
+      end
+
+      # The deprecated discount object.
+      def discount(amount)
+        title = @data['title']
+        { 'title' => title, 'code' => title, 'amount' => amount, 'total_amount' => amount, 'savings' => -amount, 'total_savings' => -amount,
+          'type' => percentage? ? 'PercentageDiscount' : 'FixedAmountDiscount' }
+      end
+
+      protected
+
+      def identity = @data.values_at('type', 'title')
+
+      private
+
+      def percentage? = @data['value_type'] == 'percentage'
+
+      # Splits the amount in proportion to the prices, so that the parts add up to it.
+      def allocate(items)
+        prices = items.map(&:line_price)
+        sum = prices.sum
+        return unless sum.positive?
+
+        total = percentage? ? @catalog.round_down(sum * Rational(@data['value'].to_s) / 100) : [@data['value'], sum].min
+        reached = given = 0
+        items.zip(prices) do |item, price|
+          reached += price
+          amount = @catalog.round_down(Rational(total * reached, sum)) - given
+          next unless amount.positive?
+
+          given += amount
+          item.discount_allocations << DiscountAllocation.new(self, amount, @catalog)
+          @total_allocated_amount += amount
+        end
+      end
+
+      def as_json
+        { 'type' => @data['type'], 'key' => StoreData.id_for(@data['title']).to_s, 'title' => @data['title'], 'description' => nil,
+          'value' => (percentage? ? @data['value'].to_f : @data['value'] / 100.0).to_s, 'value_type' => @data['value_type'],
+          'allocation_method' => 'across', 'target_selection' => @data['target_selection'], 'target_type' => @data['target_type'],
+          'total_allocated_amount' => @total_allocated_amount }
+      end
+    end
+
     class CartDrop < Resource
-      DEFAULTS = { 'total_discount' => 0, 'discount_applications' => [], 'cart_level_discount_applications' => [], 'discounts' => [],
-                   'checkout_charge_amount' => nil, 'duties_included' => false, 'taxes_included' => false }.freeze
+      DEFAULTS = { 'duties_included' => false, 'taxes_included' => false }.freeze
 
       def initialize(cart, catalog)
         super('cart', {}, catalog)
         @cart = cart
       end
 
-      def items = @items ||= @cart.lines.map { |line| LineItem.new(line, @catalog) }
+      def items = @items ||= @cart.lines.map { |line| CartLine.new(line, @catalog) }.tap { |items| @discount_applications = discount(items) }
+
+      def discount_applications
+        items
+        @discount_applications
+      end
+
+      def cart_level_discount_applications = discount_applications.select(&:cart_level?)
+      def discounts = discount_applications.map { |application| application.discount(application.total_allocated_amount) }
+      def total_discount = items.sum(&:total_discount)
       def item_count = items.sum(&:quantity)
       def empty? = items.empty?
       def note = @cart.note
       def attributes = @cart.attributes
       def total_price = items.sum(&:line_price)
-      alias original_total_price total_price
-      alias items_subtotal_price total_price
+      def original_total_price = items.sum(&:original_line_price)
+      def items_subtotal_price = items.sum(&:final_line_price)
+
+      # nil without selling plans, which are the only reason to pay less than the total at checkout.
+      def checkout_charge_amount
+        later = items.filter_map { |item| item.selling_plan_allocation&.remaining_balance_charge_amount&.*(item.quantity) }
+        [total_price - later.sum, 0].max unless later.empty?
+      end
+
       def total_weight = items.sum { |item| item.grams * item.quantity }
       def requires_shipping = items.any?(&:requires_shipping)
       def currency = @catalog.shop['currency_object']
@@ -506,11 +741,24 @@ module ShopifyLiquidSimulator
 
       private
 
+      # Discounts of lines come before those of the cart. The ones that take nothing off are left out.
+      def discount(items)
+        usable = @catalog.data['discounts'].select { |data| data['code'].nil? || @cart.discount_codes.any? { |code| code.casecmp?(data['code']) } }
+        applications = usable.map { |data| DiscountApplication.new(data, @catalog) }.partition { |application| !application.cart_level? }.flatten
+        applications.each { |application| application.apply(items) }.select { |application| application.total_allocated_amount.positive? }
+      end
+
+      # applicable is not in the reference, but Shopify's Horizon theme reads it.
+      def discount_codes
+        applied = discount_applications.select { |application| application['type'] == 'discount_code' }
+        @cart.discount_codes.map { |code| { 'code' => code, 'applicable' => applied.any? { |application| application['title'].casecmp?(code) } } }
+      end
+
       def as_json
-        { 'token' => @cart.token, 'note' => note, 'attributes' => attributes, 'original_total_price' => total_price,
-          'total_price' => total_price, 'total_discount' => 0, 'total_weight' => total_weight, 'item_count' => item_count, 'items' => items,
-          'requires_shipping' => requires_shipping, 'currency' => currency['iso_code'], 'items_subtotal_price' => total_price,
-          'cart_level_discount_applications' => [], 'discount_codes' => [] }
+        { 'token' => @cart.token, 'note' => note, 'attributes' => attributes, 'original_total_price' => original_total_price,
+          'total_price' => total_price, 'total_discount' => total_discount, 'total_weight' => total_weight, 'item_count' => item_count, 'items' => items,
+          'requires_shipping' => requires_shipping, 'currency' => currency['iso_code'], 'items_subtotal_price' => items_subtotal_price,
+          'cart_level_discount_applications' => cart_level_discount_applications, 'discount_codes' => discount_codes }
       end
     end
 

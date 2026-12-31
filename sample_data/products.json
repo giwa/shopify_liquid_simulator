@@ -229,6 +229,46 @@
     "created_at": "2024-11-01T09:00:00Z",
     "published_at": "2024-11-01T09:00:00Z",
     "price": 900,
+    "selling_plan_groups": [
+      {
+        "id": 8001,
+        "name": "Subscribe and save",
+        "selling_plans": [
+          {
+            "id": 800101,
+            "name": "Every month, 10% off",
+            "options": [
+              {
+                "name": "Delivery every",
+                "value": "Month"
+              }
+            ],
+            "price_adjustments": [
+              {
+                "value_type": "percentage",
+                "value": 10
+              }
+            ]
+          },
+          {
+            "id": 800102,
+            "name": "Every 3 months, $0.50 off",
+            "options": [
+              {
+                "name": "Delivery every",
+                "value": "3 months"
+              }
+            ],
+            "price_adjustments": [
+              {
+                "value_type": "fixed_amount",
+                "value": 50
+              }
+            ]
+          }
+        ]
+      }
+    ],
     "images": [
       {
         "src": "files/notebook.svg",

@@ -20,43 +20,53 @@ module ShopifyLiquidSimulator
       end
 
       attr_reader :token, :lines, :attributes
-      attr_accessor :note
+      attr_accessor :note, :discount_codes
 
       def initialize
         @token = SecureRandom.hex(16)
         @lines = []
         @attributes = {}
         @note = nil
+        @discount_codes = []
       end
 
-      # Returns the line. The same variant with the same properties shares one.
-      def add(catalog, variant_id, quantity, properties)
+      # Returns the line. The same variant with the same properties and selling plan shares one.
+      def add(catalog, variant_id, quantity, properties, plan = nil)
         variant = catalog.variant(variant_id) || raise(Error.new(422, 'Cart Error', 'Cannot find variant'))
         product = variant.product
         raise Error.new(422, 'Cart Error', "The product '#{product.title}' is already sold out.") unless variant.available
 
-        key = key_for(variant['id'], properties)
+        plan = plan_for(variant, plan)
+        key = key_for(variant['id'], properties, plan)
         line = @lines.find { |candidate| candidate['key'] == key }
         check_stock(variant, quantity)
         if line
           line['quantity'] += quantity
         else
-          line = { 'key' => key, 'variant_id' => variant['id'], 'quantity' => quantity, 'properties' => properties }
+          line = { 'key' => key, 'variant_id' => variant['id'], 'quantity' => quantity, 'properties' => properties,
+                   'selling_plan' => plan }
           @lines.unshift(line)
         end
         line
       end
 
-      # id is a variant id or a line's key, and position is 1-based.
-      def change(catalog, id: nil, position: nil, quantity: nil, properties: nil)
+      # id is a variant id or a line's key, and position is 1-based. A plan, or '' for none, needs a position,
+      # and makes a missing quantity 1.
+      def change(catalog, id: nil, position: nil, quantity: nil, properties: nil, plan: nil)
         line = position ? (@lines[position - 1] if position.positive?) : find(id)
         unless line
           text = 'no valid id or line parameter'
           raise Error.new(400, text, text, status: 'bad_request')
         end
 
+        if plan && position && quantity != 0
+          plan = plan_for(catalog.variant(line['variant_id']), plan)
+          quantity ||= 1
+        else
+          plan = line['selling_plan']
+        end
         set_quantity(catalog, line, quantity) if quantity
-        set_properties(line, properties) if properties
+        set_identity(line, properties || line['properties'], plan)
       end
 
       # updates is { variant id or key => quantity }, or the quantities in the order of the lines.
@@ -76,13 +86,25 @@ module ShopifyLiquidSimulator
 
       def find(id) = @lines.find { |line| [line['key'], line['variant_id'].to_s].include?(id.to_s) }
 
-      def key_for(variant_id, properties) = "#{variant_id}:#{Digest::MD5.hexdigest(JSON.generate(properties))}"
+      def key_for(variant_id, properties, plan) = "#{variant_id}:#{Digest::MD5.hexdigest("#{JSON.generate(properties)}#{plan}")}"
+
+      # The id of the plan if the variant is sold with it, or nil for a one-time purchase.
+      def plan_for(variant, plan)
+        allocations = variant.selling_plan_allocations
+        if plan.to_s.empty?
+          return unless variant['requires_selling_plan'] && allocations.any?
+
+          raise Error.new(422, 'Cart Error', 'Variant can only be purchased with a selling plan')
+        end
+        allocation = variant.selling_plan_allocation(plan) || raise(Error.new(422, 'Cart Error', 'Cannot apply selling plan to variant'))
+        allocation.selling_plan['id']
+      end
 
       # A line that now equals another one is merged into it.
-      def set_properties(line, properties)
-        key = key_for(line['variant_id'], properties)
+      def set_identity(line, properties, plan)
+        key = key_for(line['variant_id'], properties, plan)
         twin = @lines.find { |other| other['key'] == key && !other.equal?(line) }
-        line.merge!('key' => key, 'properties' => properties)
+        line.merge!('key' => key, 'properties' => properties, 'selling_plan' => plan)
         return unless twin && @lines.include?(line)
 
         line['quantity'] += twin['quantity']
