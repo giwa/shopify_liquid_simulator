@@ -287,6 +287,14 @@ RSpec.describe ShopifyLiquidSimulator::Server::App do
       expect(reported('object')).to eq(['comment.updated_at'])
     end
 
+    # https://shopify.dev/docs/api/liquid/objects/images
+    it 'finds an image by its name' do
+      theme('layout/theme.liquid' => '{{ content_for_layout }}',
+            'templates/index.liquid' => "{{ images['banner.svg'].src }} {{ images['banner.svg'].alt }} [{{ images['nothing.png'].src }}]")
+      expect(get('/').body).to eq('files/banner.svg Banner []')
+      expect(reported('error')).to be_empty
+    end
+
     # https://shopify.dev/docs/api/liquid/tags/block
     it 'renders a block from a template with parameters and content' do
       theme('layout/theme.liquid' => '{{ content_for_layout }}',
